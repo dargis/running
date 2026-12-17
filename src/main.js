@@ -1046,6 +1046,12 @@ function renderSummary(act, fresh = false) {
     S.sumMap = map;
     M.fitTo(map, coords, { top: 30, bottom: 70, left: 30, right: 30 });
     paintTrack(act, an, coords);
+  }).catch(() => {
+    // Sans WebGL (vieux appareil, mode économie) : tracé simple en SVG.
+    const box = $('#sum-map');
+    if (S.current !== act || !box) return;
+    box.querySelector('.maplibregl-canvas-container, .maplibregl-control-container')?.remove();
+    box.insertAdjacentHTML('afterbegin', `<div class="map-fallback">${trackThumb(coords, { w: 320, h: 200, color: 'var(--sport)' })}</div>`);
   });
   // graphiques
   requestAnimationFrame(() => {
