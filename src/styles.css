@@ -233,7 +233,7 @@ button.card:active { transform: scale(.98); }
 
 /* ---------- Vélo ---------- */
 .screen-ride { padding: 0; position: relative; height: 100dvh; overflow: hidden; }
-.ride-map, .plan-map { position: absolute; inset: 0; background: var(--bg2); }
+.ride-map, .plan-map, .ride-map.maplibregl-map, .plan-map.maplibregl-map { position: absolute; inset: 0; background: var(--bg2); }
 .nav-banner {
   position: absolute; left: 10px; right: 10px; top: calc(var(--safe-t) + 10px); z-index: 5; display: flex; gap: 12px; align-items: center;
   background: #14532d; color: #fff; padding: 12px 16px; border-radius: 20px; box-shadow: var(--shadow-lg);

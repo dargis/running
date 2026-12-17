@@ -1041,7 +1041,7 @@ function renderSummary(act, fresh = false) {
   $('#sum-del').onclick = () => deleteAct(act);
   // carte (recréée car son conteneur vient d'être reconstruit)
   S.sumMap?.remove(); S.sumMap = null;
-  M.createMap($('#sum-map'), { theme: mapTheme(), soft: true, center: [coords[0][1], coords[0][0]], zoom: 14 }).then((map) => {
+  M.createMap($('#sum-map'), { theme: mapTheme(), center: [coords[0][1], coords[0][0]], zoom: 14 }).then((map) => {
     if (S.current !== act) { map.remove(); return; }
     S.sumMap = map;
     M.fitTo(map, coords, { top: 30, bottom: 70, left: 30, right: 30 });
