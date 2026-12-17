@@ -103,7 +103,8 @@ export function parseBrouter(json, sport = 'bike') {
   const firstIdx = (pr.voicehints || []).find((h) => BR_CMD[h[1]])?.[0] ?? coords.length - 1;
   steps.unshift({ type: 'depart', modifier: '', name: '', location: coords[0], distance: cum[firstIdx] || 0, duration: 0 });
   steps.push({ type: 'arrive', modifier: '', name: '', location: coords.at(-1), distance: 0, duration: 0 });
-  const duration = sport === 'bike' ? (+pr['total-time'] || distance / 4.5) : distance / FOOT_SPEED[sport];
+  // BRouter suppose un cycliste rapide ; en ville on vise environ 16 km/h en moyenne
+  const duration = sport === 'bike' ? Math.max(+pr['total-time'] || 0, distance / 4.4) : distance / FOOT_SPEED[sport];
   return {
     coords, distance, duration, steps, source: 'brouter',
     pushing: sport === 'bike' ? pushing : 0,
