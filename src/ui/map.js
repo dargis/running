@@ -21,6 +21,17 @@ export function loadMapLib() {
   return libP;
 }
 
+const DEBUG = /[?&]debug\b/.test(location.search);
+/** Affiche dans la boîte de la carte pourquoi elle ne s'affiche pas (au lieu d'un carré vide). */
+function mapProblem(container, err) {
+  if (!container) return;
+  let el = container.querySelector('.map-problem');
+  if (!el) { el = document.createElement('div'); el.className = 'map-problem'; container.appendChild(el); }
+  const c = document.createElement('canvas');
+  const gl = c.getContext('webgl2') ? 'WebGL2' : c.getContext('webgl') ? 'WebGL1' : 'no WebGL';
+  el.textContent = `Carte indisponible / Map unavailable — ${String(err?.message || err).slice(0, 160)} [${gl}]`;
+}
+
 const STYLES = {
   light: 'https://tiles.openfreemap.org/styles/liberty',
   soft: 'https://tiles.openfreemap.org/styles/positron',
@@ -34,16 +45,24 @@ const RASTER = {
 };
 
 export async function createMap(container, { theme = 'light', center = [-73.569, 45.527], zoom = 13, interactive = true, soft = false } = {}) {
-  const ml = await loadMapLib();
+  let ml, map;
   const style = theme === 'dark' ? STYLES.dark : soft ? STYLES.soft : STYLES.light;
-  const map = new ml.Map({
-    container, style, center, zoom, interactive, attributionControl: { compact: true },
-    pitchWithRotate: interactive, dragRotate: interactive, fadeDuration: 150, maxPitch: 70,
-  });
+  try {
+    ml = await loadMapLib();
+    map = new ml.Map({
+      container, style, center, zoom, interactive, attributionControl: { compact: true },
+      pitchWithRotate: interactive, dragRotate: interactive, fadeDuration: 150, maxPitch: 70,
+    });
+  } catch (err) {
+    mapProblem(container, err);
+    throw err;
+  }
+  map.on('webglcontextlost', () => mapProblem(container, new Error('WebGL context lost')));
   map._ml = ml;
   let fellBack = false;
   map.on('error', (e) => {
     const msg = String(e?.error?.message || '');
+    if (DEBUG) mapProblem(container, e?.error || new Error(msg));
     if (!fellBack && !map.isStyleLoaded() && /style|Failed to fetch|NetworkError|404/i.test(msg)) {
       fellBack = true;
       map.setStyle(theme === 'dark' && !msg.includes('positron') ? STYLES.soft : RASTER);
