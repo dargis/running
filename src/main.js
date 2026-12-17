@@ -768,7 +768,7 @@ function renderPlanSheet(error = null, loading = false) {
     return `<button class="route-card" role="radio" aria-checked="${i === S.routeSel}" data-i="${i}">
       <b>${fmtDuration(r.duration, { long: true })}</b>
       <span class="rc-sub"><span>${fmtDist(r.distance)}</span>${p ? `<span>↗ ${fmtInt(p.gain)} m</span>` : ''}${head != null ? `<span>${icon('wind')} ${Math.round(head * 100)} %</span>` : ''}${r.pushing > 50 ? `<span>${icon('walk')} ${fmtDist(r.pushing)}</span>` : ''}</span>
-      ${r.source === 'brouter' ? `<span class="rc-share">${S.sport === 'bike' ? t('plan.bikeShare', { v: Math.round(r.bikeShare * 100) }) : t('plan.footShare', { v: Math.round(r.footShare * 100) })}</span>` : ''}
+      ${r.source === 'brouter' && S.sport === 'bike' ? `<span class="rc-share">${t('plan.bikeShare', { v: Math.round(r.bikeShare * 100) })}</span>` : ''}
       <span class="rc-tag">${tag}</span></button>`;
   }).join('');
   const p = S.profiles[S.routeSel];
