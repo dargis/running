@@ -146,6 +146,7 @@ function addLayerOnce(map, layer, before) {
   if (!map.getLayer(layer.id)) map.addLayer(layer, before && map.getLayer(before) ? before : undefined);
 }
 export function whenStyle(map, fn) {
+  if (!map) return; // carte pas encore créée : le prochain point GPS redessinera
   if (map.isStyleLoaded()) fn(); else map.once('styledata', () => whenStyle(map, fn));
 }
 
