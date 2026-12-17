@@ -1,0 +1,190 @@
+// Cartes (MapLibre GL + tuiles vectorielles OpenFreeMap, gratuites et sans clé).
+// MapLibre est chargé à la demande : l'écran d'effort n'en a pas besoin.
+
+let libP = null;
+export function loadMapLib() {
+  if (!libP) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = new URL('../../vendor/maplibre/maplibre-gl.css', import.meta.url).href;
+    document.head.appendChild(css);
+    libP = import('../../vendor/maplibre/maplibre-gl.mjs');
+  }
+  return libP;
+}
+
+const STYLES = {
+  light: 'https://tiles.openfreemap.org/styles/liberty',
+  soft: 'https://tiles.openfreemap.org/styles/positron',
+  dark: 'https://tiles.openfreemap.org/styles/dark',
+};
+// Repli si les tuiles vectorielles sont indisponibles : tuiles raster OpenStreetMap.
+const RASTER = {
+  version: 8,
+  sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } },
+  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+};
+
+export async function createMap(container, { theme = 'light', center = [-73.569, 45.527], zoom = 13, interactive = true, soft = false } = {}) {
+  const ml = await loadMapLib();
+  const style = theme === 'dark' ? STYLES.dark : soft ? STYLES.soft : STYLES.light;
+  const map = new ml.Map({
+    container, style, center, zoom, interactive, attributionControl: { compact: true },
+    pitchWithRotate: interactive, dragRotate: interactive, fadeDuration: 150, maxPitch: 70,
+  });
+  map._ml = ml;
+  let fellBack = false;
+  map.on('error', (e) => {
+    const msg = String(e?.error?.message || '');
+    if (!fellBack && !map.isStyleLoaded() && /style|Failed to fetch|NetworkError|404/i.test(msg)) {
+      fellBack = true;
+      map.setStyle(theme === 'dark' && !msg.includes('positron') ? STYLES.soft : RASTER);
+    }
+  });
+  await new Promise((resolve) => { if (map.loaded()) resolve(); else { map.once('load', resolve); setTimeout(resolve, 8000); } });
+  return map;
+}
+
+/** Ajoute ou remplace une source GeoJSON. */
+export function setSource(map, id, data) {
+  const src = map.getSource(id);
+  if (src) src.setData(data); else map.addSource(id, { type: 'geojson', data, lineMetrics: true });
+}
+function addLayerOnce(map, layer, before) {
+  if (!map.getLayer(layer.id)) map.addLayer(layer, before && map.getLayer(before) ? before : undefined);
+}
+export function whenStyle(map, fn) {
+  if (map.isStyleLoaded()) fn(); else map.once('styledata', () => whenStyle(map, fn));
+}
+
+// ------------------------------------------------------------------ palettes
+const SPEED = ['#3b4cc0', '#5977e3', '#7b9ff9', '#9ebeff', '#c0d4f5', '#f2cbb7', '#f7a889', '#ee8468', '#d65244', '#b40426'];
+const ALT = ['#1a9850', '#66bd63', '#a6d96a', '#d9ef8b', '#fee08b', '#fdae61', '#f46d43', '#d73027', '#a50026', '#67001f'];
+export const PASS_COLORS = ['#4a63f0', '#ff9f1c', '#e5484d', '#9b4dca', '#2b2d42'];
+export const HR_COLORS = ['#9aa0b8', '#4a90e2', '#2fbf71', '#f5b301', '#f07c1c', '#e5484d'];
+export const SPEED_PALETTE = SPEED, ALT_PALETTE = ALT;
+
+/** Couleur de chaque point selon le mode et les valeurs ; renvoie {colors, legend}. */
+export function colorize(values, mode, hrZoneOf = null) {
+  if (mode === 'passes') {
+    return { colors: values.map((v) => PASS_COLORS[Math.min(PASS_COLORS.length - 1, Math.max(0, v - 1))]), legend: { type: 'passes', max: Math.max(1, ...values) } };
+  }
+  if (mode === 'hr' && hrZoneOf) return { colors: values.map((v) => HR_COLORS[hrZoneOf(v)]), legend: { type: 'hr' } };
+  const pal = mode === 'alt' ? ALT : SPEED;
+  const valid = values.filter((v) => v != null && Number.isFinite(v) && (mode !== 'speed' || v > 0.2)).sort((a, b) => a - b);
+  if (!valid.length) return { colors: values.map(() => PASS_COLORS[0]), legend: null };
+  const lo = valid[Math.floor(valid.length * 0.05)], hi = valid[Math.floor(valid.length * 0.95)];
+  const span = hi - lo || 1;
+  const colors = values.map((v) => {
+    if (v == null || !Number.isFinite(v)) return '#9aa0b8';
+    const k = Math.round(((Math.max(lo, Math.min(hi, v)) - lo) / span) * (pal.length - 1));
+    return pal[k];
+  });
+  return { colors, legend: { type: mode, lo, hi, palette: pal } };
+}
+
+/** Segments colorés (une LineString par plage de couleur identique). */
+export function coloredFeatures(coords, colors) {
+  const feats = [];
+  let start = 0;
+  for (let i = 1; i <= coords.length; i++) {
+    if (i === coords.length || colors[i] !== colors[start]) {
+      const seg = coords.slice(start, Math.min(coords.length, i + 1));
+      if (seg.length >= 2) feats.push({ type: 'Feature', properties: { color: colors[start] }, geometry: { type: 'LineString', coordinates: seg.map(([lat, lon]) => [lon, lat]) } });
+      start = i;
+    }
+  }
+  return { type: 'FeatureCollection', features: feats };
+}
+
+/** Trace colorée + départ/arrivée. */
+export function drawTrack(map, coords, colors, { width = 5 } = {}) {
+  whenStyle(map, () => {
+    setSource(map, 'track', coloredFeatures(coords, colors));
+    addLayerOnce(map, { id: 'track-casing', type: 'line', source: 'track', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': width + 3, 'line-opacity': 0.9 } });
+    addLayerOnce(map, { id: 'track', type: 'line', source: 'track', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': width } });
+    if (coords.length) {
+      const pt = (c, kind) => ({ type: 'Feature', properties: { kind }, geometry: { type: 'Point', coordinates: [c[1], c[0]] } });
+      setSource(map, 'ends', { type: 'FeatureCollection', features: [pt(coords[0], 'start'), pt(coords[coords.length - 1], 'end')] });
+      addLayerOnce(map, { id: 'ends', type: 'circle', source: 'ends', paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'kind'], 'start', '#1e9e6a', '#e5484d'], 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } });
+    }
+  });
+}
+
+/** Marqueur du point survolé sur un graphique. */
+export function setCursor(map, coord) {
+  whenStyle(map, () => {
+    const data = { type: 'FeatureCollection', features: coord ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [coord[1], coord[0]] } }] : [] };
+    setSource(map, 'cursor', data);
+    addLayerOnce(map, { id: 'cursor', type: 'circle', source: 'cursor', paint: { 'circle-radius': 8, 'circle-color': '#1b2036', 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } });
+  });
+}
+
+/** Itinéraires proposés ; l'itinéraire choisi est dessus et en couleur. */
+export function drawRoutes(map, routes, selected = 0) {
+  whenStyle(map, () => {
+    const feats = routes.map((r, i) => ({ type: 'Feature', properties: { i, sel: i === selected ? 1 : 0 }, geometry: { type: 'LineString', coordinates: r.coords.map(([a, b]) => [b, a]) } }));
+    feats.sort((a, b) => a.properties.sel - b.properties.sel);
+    setSource(map, 'routes', { type: 'FeatureCollection', features: feats });
+    addLayerOnce(map, { id: 'routes-casing', type: 'line', source: 'routes', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'sel'], 1], '#1d3fbf', '#8d93ab'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 10, 8] } });
+    addLayerOnce(map, { id: 'routes', type: 'line', source: 'routes', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'sel'], 1], '#4a7bff', '#c9cede'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 6, 5] } });
+  });
+}
+export function clearRoutes(map) { if (map.getSource('routes')) setSource(map, 'routes', { type: 'FeatureCollection', features: [] }); }
+
+/** Itinéraire de navigation : partie restante en bleu, partie faite en gris. */
+export function drawNavRoute(map, coords, doneIndex = 0) {
+  whenStyle(map, () => {
+    const line = (c) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c.map(([a, b]) => [b, a]) } });
+    setSource(map, 'nav-done', line(coords.slice(0, Math.max(2, doneIndex + 2))));
+    setSource(map, 'nav-todo', line(coords.slice(Math.max(0, doneIndex))));
+    addLayerOnce(map, { id: 'nav-done', type: 'line', source: 'nav-done', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#9aa0b8', 'line-width': 7, 'line-opacity': 0.7 } });
+    addLayerOnce(map, { id: 'nav-todo-casing', type: 'line', source: 'nav-todo', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#1d3fbf', 'line-width': 12 } });
+    addLayerOnce(map, { id: 'nav-todo', type: 'line', source: 'nav-todo', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#4a7bff', 'line-width': 8 } });
+  });
+}
+
+/** Trace parcourue pendant la sortie (vélo libre ou carte facultative en course). */
+export function drawLive(map, coords) {
+  whenStyle(map, () => {
+    setSource(map, 'live', { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords.map(([a, b]) => [b, a]) } });
+    addLayerOnce(map, { id: 'live', type: 'line', source: 'live', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ff6b3d', 'line-width': 5 } });
+  });
+}
+
+/** Marqueur de destination. */
+export function setDestination(map, coord) {
+  whenStyle(map, () => {
+    setSource(map, 'dest', { type: 'FeatureCollection', features: coord ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [coord[1], coord[0]] } }] : [] });
+    addLayerOnce(map, { id: 'dest', type: 'circle', source: 'dest', paint: { 'circle-radius': 9, 'circle-color': '#e5484d', 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } });
+  });
+}
+
+/** Flèche de position (élément HTML qui tourne avec le cap). */
+export function userMarker(map) {
+  const el = document.createElement('div');
+  el.className = 'me-marker';
+  el.innerHTML = '<div class="me-halo"></div><div class="me-dot"><svg viewBox="0 0 24 24"><path d="M12 3l6.5 17L12 16.2 5.5 20z" fill="currentColor"/></svg></div>';
+  const m = new map._ml.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' });
+  let added = false;
+  return {
+    set(lat, lon, heading, accuracyPx) {
+      m.setLngLat([lon, lat]);
+      if (heading != null) { el.classList.add('has-heading'); m.setRotation(heading); }
+      if (accuracyPx != null) el.style.setProperty('--acc', `${Math.max(18, Math.min(160, accuracyPx))}px`);
+      if (!added) { m.addTo(map); added = true; }
+    },
+    remove() { m.remove(); added = false; },
+  };
+}
+
+export function fitTo(map, coords, padding = 40, animate = false) {
+  if (!coords.length) return;
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  for (const [lat, lon] of coords) { a = Math.min(a, lon); b = Math.min(b, lat); c = Math.max(c, lon); d = Math.max(d, lat); }
+  if (a === c && b === d) { map.jumpTo({ center: [a, b], zoom: 16 }); return; }
+  map.fitBounds([[a, b], [c, d]], { padding, animate, maxZoom: 17 });
+}
+
+/** Mètres par pixel à la latitude et au zoom courants. */
+export const metersPerPixel = (map, lat) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());

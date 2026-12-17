@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Running</title>
+  <meta name="description" content="" data-i18n-content="app.description">
+  <meta name="theme-color" content="#f4f5fb" id="meta-theme">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Running">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div id="app" class="app" data-screen="home" data-sport="run">
+
+    <!-- ============ ACCUEIL ============ -->
+    <section class="screen screen-home" aria-labelledby="home-title">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="icons/icon.svg" alt="" width="30" height="30">
+          <h1 id="home-title"><strong data-i18n="app.title">Running</strong></h1>
+        </div>
+        <div class="topbar-actions">
+          <label class="lang-picker" data-i18n-title="settings.language">
+            <span data-icon="globe" aria-hidden="true"></span>
+            <span class="lang-short" id="lang-short" aria-hidden="true">FR</span>
+            <select id="lang-select" data-i18n-aria="settings.language"></select>
+          </label>
+          <button class="icon-btn" data-action="open-history" data-i18n-aria="history.title" data-icon="chart"></button>
+          <button class="icon-btn" data-action="open-settings" data-i18n-aria="settings.title" data-icon="settings"></button>
+        </div>
+      </header>
+
+      <div class="home-body">
+        <button class="card card-resume" id="resume-card" data-action="resume-live" hidden>
+          <span class="card-kicker" data-i18n="home.resumeKicker"></span>
+          <span class="card-title" id="resume-title"></span>
+          <span class="card-meta" id="resume-meta"></span>
+          <span class="card-cta" data-icon="play" data-i18n="home.resume"></span>
+        </button>
+
+        <div class="sports" role="radiogroup" data-i18n-aria="home.sport" id="sports">
+          <button class="sport" role="radio" data-sport="walk" aria-checked="false"><span class="sport-ico" data-icon="walk"></span><span data-i18n="sport.walk"></span></button>
+          <button class="sport" role="radio" data-sport="run" aria-checked="true"><span class="sport-ico" data-icon="run"></span><span data-i18n="sport.run"></span></button>
+          <button class="sport" role="radio" data-sport="bike" aria-checked="false"><span class="sport-ico" data-icon="bike"></span><span data-i18n="sport.bike"></span></button>
+        </div>
+
+        <div class="start-panel card">
+          <div class="gps-line">
+            <span class="gps-pill" id="gps-pill"><span class="gps-dot"></span><span id="gps-text"></span></span>
+            <span class="weather" id="weather" hidden></span>
+          </div>
+          <p class="start-hint" id="start-hint"></p>
+          <div class="start-actions">
+            <button class="btn btn-go" data-action="start" id="start-btn"><span data-icon="play"></span><span id="start-label" data-i18n="home.start"></span></button>
+            <button class="btn btn-ghost btn-wide" data-action="plan" id="plan-btn" hidden><span data-icon="route"></span><span data-i18n="home.planRide"></span></button>
+          </div>
+        </div>
+
+        <div class="card card-week" id="week-card">
+          <div class="card-head"><span class="card-kicker" data-i18n="home.thisWeek"></span><button class="link" data-action="open-history" data-i18n="home.seeAll"></button></div>
+          <div class="week-totals" id="week-totals"></div>
+          <div class="week-chart" id="week-chart"></div>
+        </div>
+
+        <button class="card card-last" id="last-card" data-action="open-last" hidden></button>
+
+        <button class="card card-learn" data-action="open-learn">
+          <span class="card-icon" data-icon="cap"></span>
+          <span class="card-text">
+            <span class="card-title" data-i18n="home.learnTitle"></span>
+            <span class="card-meta" data-i18n="home.learnText"></span>
+          </span>
+          <span class="chev" data-icon="chevron"></span>
+        </button>
+
+        <button class="card card-demo" data-action="demo">
+          <span class="card-icon" data-icon="sparkle"></span>
+          <span class="card-text">
+            <span class="card-title" data-i18n="home.demoTitle"></span>
+            <span class="card-meta" data-i18n="home.demoText"></span>
+          </span>
+          <span class="chev" data-icon="chevron"></span>
+        </button>
+
+        <p class="home-foot" data-i18n="home.privacy"></p>
+      </div>
+    </section>
+
+    <!-- ============ EFFORT (marche, course) ============ -->
+    <section class="screen screen-record" aria-label="">
+      <header class="rec-top">
+        <span class="rec-sport" id="rec-sport"></span>
+        <span class="gps-pill small" id="rec-gps"><span class="gps-dot"></span><span class="gps-label"></span></span>
+        <span class="hr-pill" id="rec-hr" hidden><span data-icon="heart"></span><b></b></span>
+        <span class="spacer"></span>
+        <button class="icon-btn" data-action="toggle-voice" id="voice-btn" data-icon="volume" data-i18n-aria="rec.voice"></button>
+        <button class="icon-btn" data-action="toggle-map" data-icon="map" data-i18n-aria="rec.map"></button>
+        <button class="icon-btn" data-action="pocket" data-icon="moon" data-i18n-aria="rec.pocket"></button>
+      </header>
+      <div class="rec-state" id="rec-state"></div>
+      <div class="rec-clock" id="rec-clock" data-help="clock">0:00</div>
+      <div class="rec-clock-sub" id="rec-clock-sub"></div>
+      <div class="rec-map" id="rec-map" hidden></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="lastsplit" id="lastsplit" hidden></div>
+      <div class="rec-controls" id="rec-controls"></div>
+    </section>
+
+    <!-- ============ VÉLO (navigation ou sortie libre) ============ -->
+    <section class="screen screen-ride" aria-label="">
+      <div class="ride-map" id="ride-map"></div>
+      <div class="nav-banner" id="nav-banner" hidden>
+        <div class="nav-man" id="nav-man"></div>
+        <div class="nav-text">
+          <div class="nav-dist" id="nav-dist"></div>
+          <div class="nav-instr" id="nav-instr"></div>
+        </div>
+      </div>
+      <div class="nav-then" id="nav-then" hidden></div>
+      <div class="ride-tools">
+        <button class="fab" data-action="ride-voice" id="ride-voice" data-icon="volume" data-i18n-aria="rec.voice"></button>
+        <button class="fab" data-action="ride-overview" data-icon="overview" data-i18n-aria="ride.overview"></button>
+        <button class="fab" data-action="ride-recenter" id="ride-recenter" data-icon="locate" data-i18n-aria="ride.recenter" hidden></button>
+      </div>
+      <div class="ride-panel" id="ride-panel">
+        <div class="ride-eta" id="ride-eta" hidden></div>
+        <div class="ride-main">
+          <div class="ride-speed" data-help="speed"><b id="ride-speed">0</b><small>km/h</small></div>
+          <div class="ride-avgs">
+            <div class="ride-avg" data-help="movingAvg"><span data-i18n="ride.movingAvg"></span><b id="ride-avg-moving">0</b></div>
+            <div class="ride-avg" data-help="effectiveAvg"><span data-i18n="ride.effectiveAvg"></span><b id="ride-avg-eff">0</b></div>
+          </div>
+        </div>
+        <div class="ride-row">
+          <div data-help="distance"><span data-i18n="m.distance"></span><b id="ride-dist">0</b></div>
+          <div data-help="clock"><span data-i18n="m.time"></span><b id="ride-time">0:00</b></div>
+          <div data-help="stops"><span data-i18n="ride.stops"></span><b id="ride-stops">0</b></div>
+          <div data-help="gain"><span data-i18n="m.gain"></span><b id="ride-gain">0</b></div>
+        </div>
+        <div class="rec-controls" id="ride-controls"></div>
+      </div>
+    </section>
+
+    <!-- ============ PLANIFIER UNE SORTIE VÉLO ============ -->
+    <section class="screen screen-plan" aria-label="">
+      <div class="plan-map" id="plan-map"></div>
+      <div class="plan-top">
+        <button class="icon-btn solid" data-action="home" data-icon="back" data-i18n-aria="common.back"></button>
+        <div class="search">
+          <span data-icon="search"></span>
+          <input id="plan-search" type="search" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="plan.search">
+        </div>
+      </div>
+      <ul class="search-results" id="search-results" hidden></ul>
+      <div class="plan-sheet" id="plan-sheet">
+        <div class="sheet-grip"></div>
+        <div id="plan-body"></div>
+      </div>
+    </section>
+
+    <!-- ============ BILAN ============ -->
+    <section class="screen screen-summary" aria-label="">
+      <header class="topbar">
+        <button class="icon-btn" data-action="close-summary" data-icon="back" data-i18n-aria="common.back"></button>
+        <div class="sum-title"><span id="sum-title"></span><small id="sum-sub"></small></div>
+        <button class="icon-btn" data-action="sum-menu" data-icon="share" data-i18n-aria="sum.share"></button>
+      </header>
+      <div class="sum-body" id="sum-body"></div>
+    </section>
+
+    <!-- ============ HISTORIQUE ============ -->
+    <section class="screen screen-history" aria-label="">
+      <header class="topbar">
+        <button class="icon-btn" data-action="home" data-icon="back" data-i18n-aria="common.back"></button>
+        <div class="sum-title"><span data-i18n="history.title"></span></div>
+        <span style="width:44px"></span>
+      </header>
+      <div class="hist-body" id="hist-body"></div>
+    </section>
+  </div>
+
+  <!-- Mode poche : écran noir, chiffres discrets, appui long pour revenir -->
+  <div class="pocket" id="pocket" hidden>
+    <div class="pocket-clock" id="pocket-clock"></div>
+    <div class="pocket-dist" id="pocket-dist"></div>
+    <div class="pocket-hint" data-i18n="rec.pocketHint"></div>
+  </div>
+
+  <div class="countdown" id="countdown" hidden><span></span></div>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden><div class="sheet-grip"></div><div id="sheet-body"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
