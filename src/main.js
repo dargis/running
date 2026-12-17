@@ -137,7 +137,8 @@ function bindEvents() {
   pocket.addEventListener('pointerdown', () => { holdT = setTimeout(() => { pocket.hidden = true; vibrate(30); }, 900); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) pocket.addEventListener(ev, () => clearTimeout(holdT));
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && S.rec) saveLiveNow();
+    if (document.visibilityState === 'hidden' && S.rec) { S.rec.hiddenAt = Date.now(); saveLiveNow(); }
+    if (document.visibilityState === 'visible' && S.rec) onBackToForeground();
   });
   window.addEventListener('beforeunload', () => { if (S.rec) saveLiveNow(); });
   // recherche d'adresse
@@ -376,6 +377,31 @@ function beginRecording({ sport, route = null, dest = null, restore = null }) {
   saveLiveNow();
 }
 
+function fillGapLater(i) {
+  const rec = S.rec, tr = rec.tracker;
+  const a = tr.points[i - 1], b = tr.points[i];
+  if (!a || b[4] - a[4] < 120) return; // petit trou : la ligne droite suffit
+  const pa = [a[LAT], a[LON]], pb = [b[LAT], b[LON]];
+  net.reroute(pa, pb, { sport: rec.sport }).then((r) => {
+    if (S.rec !== rec) return;
+    const idx = tr.points.indexOf(b);
+    const extra = tr.fillGap(idx, r.coords);
+    if (extra > 0) { updateLive(); saveLiveNow(); }
+  }).catch(() => { /* hors ligne : on garde la ligne droite */ });
+}
+
+/** Revenu à l'écran pendant un enregistrement : on relance le GPS (iOS l'interrompt parfois en arrière-plan). */
+function onBackToForeground() {
+  const rec = S.rec;
+  if (!rec || SIM || rec.tracker.state === 'finished') return;
+  rec.stopGps?.();
+  rec.stopGps = sensors.watchPosition(onFix, (err) => { S.gpsError = err.code === 1 ? 'denied' : 'error'; updateGpsPill(); });
+  onTick();
+  const hiddenFor = rec.hiddenAt ? Date.now() - rec.hiddenAt : 0;
+  rec.hiddenAt = null;
+  if (hiddenFor > 20000 && rec.tracker.state === 'recording') toast(t('rec.backFill', { d: fmtDuration(hiddenFor / 1000) }), 4000);
+}
+
 function startSimFeed(sport, route) {
   const c = S.pos ? [S.pos.lat, S.pos.lon] : DEFAULT_CENTER;
   let fixes;
@@ -400,7 +426,11 @@ function onFix(f) {
   const tr = rec.tracker;
   tr.setHeartRate(S.hr);
   if (rec.simClock) tr.tick(f.t);
+  const before = tr.points.length;
   const events = tr.addFix(f);
+  // Retour après un passage en arrière-plan : on reconstitue le chemin parcouru pendant le trou.
+  const lp = tr.points[tr.points.length - 1];
+  if (tr.points.length > before && lp && lp[6] & 2 /* F_GAP */ && !SIM) fillGapLater(tr.points.length - 1);
   for (const ev of events) if (ev.type === 'split') onSplit(ev.split);
   if (S.hr) { rec.hrSum += S.hr; rec.hrN++; rec.hrMax = Math.max(rec.hrMax, S.hr); }
   if (rec.nav) onNavFix(f);

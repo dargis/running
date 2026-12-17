@@ -176,3 +176,24 @@ test('itinéraire OSRM : étapes filtrées et guidage', () => {
   nav.update(off[0], off[1]); nav.update(off[0], off[1]);
   assert.equal(nav.update(off[0], off[1]).offRoute, true);
 });
+
+test('fillGap : le trou est comblé par le chemin réel', async () => {
+  const { Tracker } = await import('../src/core/tracker.js');
+  const tr = new Tracker({ sport: 'walk', weight: 70 });
+  tr.start(0);
+  // marche régulière vers l'est, puis trou de 10 min, reprise 600 m plus loin
+  let t = 0, lon = -73.57;
+  for (let i = 0; i < 30; i++) { tr.addFix({ t, lat: 45.5, lon, accuracy: 5, speed: 1.4 }); t += 1000; lon += 1.4 / 78000; }
+  t += 600000; lon += 600 / 78000;
+  tr.addFix({ t, lat: 45.5, lon, accuracy: 5, speed: 1.4 });
+  const i = tr.points.length - 1;
+  const a = tr.points[i - 1], b = tr.points[i];
+  const before = tr.distance;
+  // chemin réel : un détour en L (environ 600 m + 2 × 150 m)
+  const mid1 = [45.5 + 150 / 111000, a[2]], mid2 = [45.5 + 150 / 111000, b[2]];
+  const extra = tr.fillGap(i, [[a[1], a[2]], mid1, mid2, [b[1], b[2]]]);
+  assert.ok(extra > 250 && extra < 350, `extra ${extra}`);
+  assert.ok(Math.abs(tr.distance - before - extra) < 1e-6);
+  assert.equal(tr.points.at(-1)[4], tr.distance);
+  for (let k = 1; k < tr.points.length; k++) assert.ok(tr.points[k][4] >= tr.points[k - 1][4] - 1e-6);
+});

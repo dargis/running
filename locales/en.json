@@ -116,7 +116,8 @@
     "estimated": "estimated (stride)",
     "zone": "Zone {z} · {name}",
     "lastKm": "Kilometre {n}",
-    "resumed": "Activity resumed where it left off"
+    "resumed": "Activity resumed where it left off",
+    "backFill": "Running was in the background for {d}: your path is rebuilt along streets and trails."
   },
   "ride": {
     "movingAvg": "Moving avg",

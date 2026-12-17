@@ -117,7 +117,8 @@
     "estimated": "estimés (foulée)",
     "zone": "Zone {z} · {name}",
     "lastKm": "Kilomètre {n}",
-    "resumed": "Sortie reprise là où elle s'était arrêtée"
+    "resumed": "Sortie reprise là où elle s'était arrêtée",
+    "backFill": "Running était en arrière-plan pendant {d} : le trajet est reconstitué par les rues et les sentiers."
   },
   "ride": {
     "movingAvg": "Moy. en mouvement",

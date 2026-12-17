@@ -305,6 +305,32 @@ export class Tracker {
   }
 
   /** État complet (reprise après fermeture accidentelle). */
+  /**
+   * Comble un trou du flux GPS (application en arrière-plan) par le chemin réellement possible :
+   * `coords` va du point i-1 au point i en suivant rues et sentiers. On insère les points
+   * intermédiaires et on ajoute à la distance l'écart avec la ligne droite comptée jusque-là.
+   */
+  fillGap(i, coords) {
+    const a = this.points[i - 1], b = this.points[i];
+    if (!a || !b || coords.length < 3) return 0;
+    let len = 0;
+    for (let k = 1; k < coords.length; k++) len += haversine(coords[k - 1][0], coords[k - 1][1], coords[k][0], coords[k][1]);
+    const straight = b[4] - a[4];
+    if (straight <= 0 || len <= straight || len > straight * 3) return 0;
+    const extra = len - straight;
+    const ins = [];
+    let acc = 0;
+    for (let k = 1; k < coords.length - 1; k++) {
+      acc += haversine(coords[k - 1][0], coords[k - 1][1], coords[k][0], coords[k][1]);
+      const f = acc / len;
+      ins.push([Math.round(a[0] + (b[0] - a[0]) * f), coords[k][0], coords[k][1], null, a[4] + acc, b[5], 1, null]);
+    }
+    for (let k = i; k < this.points.length; k++) this.points[k][4] += extra;
+    this.points.splice(i, 0, ...ins);
+    this.distance += extra;
+    return extra;
+  }
+
   snapshot() {
     const { kalman, speedEma, altEma, elev, cfg, ...rest } = this;
     return JSON.parse(JSON.stringify({ ...rest, elev: { gain: elev.gain, loss: elev.loss, ref: elev.ref } }));
