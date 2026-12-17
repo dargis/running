@@ -1,5 +1,5 @@
 // Service worker : l'application fonctionne hors ligne ; les tuiles de carte déjà vues restent disponibles.
-const VERSION = 'running-v1.3.1';
+const VERSION = 'running-v1.3.2';
 const TILES = 'running-tiles-v1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'manifest.fr.webmanifest', 'src/styles.css', 'src/main.js', 'src/i18n.js',

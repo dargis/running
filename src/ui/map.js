@@ -182,7 +182,7 @@ export function addPois(map, onPick) {
     // on masque les icônes d'origine du style : nos pastilles sont plus lisibles et touchables
     for (const l of st.layers) if (l['source-layer'] === 'poi') map.setLayoutProperty(l.id, 'visibility', 'none');
     const filter = ['all', ['in', ['get', 'class'], ['literal', POI_CLASSES]], ['has', 'name'],
-      ['<=', ['coalesce', ['get', 'rank'], 30], ['step', ['zoom'], 4, 14, 12, 15, 25, 16, 99]]];
+      ['<=', ['coalesce', ['get', 'rank'], 30], ['step', ['zoom'], 3, 14, 7, 15, 16, 16, 99]]];
     const dark = map._theme === 'dark';
     map.addLayer({ id: 'pois', type: 'circle', source: src, 'source-layer': 'poi', minzoom: 12.5, filter,
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 4.5, 17, 7.5], 'circle-color': poiColor,
