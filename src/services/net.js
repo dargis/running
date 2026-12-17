@@ -236,6 +236,56 @@ export async function geocode(text, { near, lang = 'fr', signal } = {}) {
   }
 }
 
+// ------------------------------------------------------------------ lieux partagés
+/**
+ * Comprend un lieu partagé depuis Google Maps ou Plans (Apple) : lien seul, ou texte « Nom / adresse / lien ».
+ * Renvoie { lat, lon, name } si le lien contient des coordonnées, sinon { query, name } à chercher.
+ */
+export function parseShared(text) {
+  const raw = String(text || '').trim();
+  const urlM = raw.match(/https?:\/\/\S+/);
+  const lines = raw.replace(/https?:\/\/\S+/g, '').split(/\n|\r/).map((l) => l.trim()).filter(Boolean);
+  let name = lines[0] || '';
+  if (urlM) {
+    let u = null;
+    try { u = new URL(urlM[0]); } catch { /* lien illisible */ }
+    if (u) {
+      const num = '(-?\\d+(?:\\.\\d+)?)';
+      const pair = (str) => { const m = new RegExp(`^${num},\\s*${num}$`).exec(str || ''); return m ? [+m[1], +m[2]] : null; };
+      const q = u.searchParams;
+      // Plans (Apple) : ll=, coordinate=, sll= ; nom dans q= ou name=
+      let c = pair(q.get('ll')) || pair(q.get('coordinate')) || pair(q.get('sll'));
+      if (!name) name = q.get('name') || q.get('q') || '';
+      // Google : !3dLAT!4dLON (lieu exact), /@LAT,LON, ?q=LAT,LON, query=LAT,LON
+      const d34 = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(u.href);
+      if (!c && d34) c = [+d34[1], +d34[2]];
+      const at = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(u.pathname);
+      if (!c && at) c = [+at[1], +at[2]];
+      if (!c) c = pair(q.get('q')) || pair(q.get('query')) || pair(q.get('daddr')) || pair(q.get('destination'));
+      const placeName = /\/place\/([^/@]+)/.exec(u.pathname);
+      if (!name && placeName) name = decodeURIComponent(placeName[1].replace(/\+/g, ' '));
+      if (c && Math.abs(c[0]) <= 90 && Math.abs(c[1]) <= 180) return { lat: c[0], lon: c[1], name: name || '' };
+      if (!lines.length) {
+        const qq = q.get('q') || q.get('query') || q.get('address') || q.get('daddr');
+        if (qq) return { query: qq, name: qq };
+      }
+    }
+  }
+  if (!lines.length) return null;
+  // texte partagé sans coordonnées : nom + adresse ; on cherche l'adresse (plus fiable que le nom)
+  const query = lines.length > 1 ? lines.slice(1).join(', ') : lines[0];
+  return { query, name };
+}
+
+/** Lien pour voir un lieu dans Google Maps ou Plans (détails, avis, horaires). */
+export function mapsLinks(d) {
+  const label = [d.name, d.detail].filter(Boolean).join(', ');
+  return {
+    google: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label || `${d.lat},${d.lon}`)}`,
+    apple: `https://maps.apple.com/?q=${encodeURIComponent(d.name || '')}&ll=${d.lat.toFixed(6)},${d.lon.toFixed(6)}`,
+  };
+}
+
 // ------------------------------------------------------------------ altitude
 /** Altitudes du modèle de terrain pour une liste [[lat,lon]] (par lots de 100). */
 export async function elevations(coords, { signal } = {}) {

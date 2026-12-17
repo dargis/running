@@ -127,7 +127,7 @@
     "recenter": "Recentrer"
   },
   "plan": {
-    "search": "Où vas-tu ?",
+    "search": "Où vas-tu ? (ou colle un lien Google Maps)",
     "hint": "Cherche une adresse ou un lieu près de toi, ou touche un point de la carte. Les pastilles de couleur sont des lieux d'intérêt : touche-les pour y aller. Running privilégie les pistes cyclables.",
     "pinned": "Point sur la carte",
     "computing": "Calcul des itinéraires vers {name}…",
@@ -149,7 +149,10 @@
     "more": "Glisse vers le haut pour voir les {n} itinéraires",
     "less": "Réduire",
     "drag": "Agrandir ou réduire le panneau",
-    "recent": "Récents"
+    "recent": "Récents",
+    "clear": "Effacer la destination",
+    "appleMaps": "Plans",
+    "shareNoPlace": "Ce lien ne contient pas l'adresse. Dans Google Maps, touche Partager puis Copier, et colle tout le texte ici."
   },
   "nav": {
     "depart": "Pars tout droit",

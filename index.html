@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="stylesheet" href="src/styles.css?v=10">
+  <link rel="stylesheet" href="src/styles.css?v=11">
 </head>
 <body>
   <div id="app" class="app" data-screen="home" data-sport="run">
@@ -154,7 +154,8 @@
         <button class="icon-btn solid" data-action="home" data-icon="back" data-i18n-aria="common.back"></button>
         <div class="search">
           <span data-icon="search"></span>
-          <input id="plan-search" type="search" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="plan.search">
+          <input id="plan-search" type="text" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="plan.search">
+          <button class="search-clear" id="search-clear" type="button" data-i18n-aria="plan.clear" hidden><span data-icon="close"></span></button>
         </div>
       </div>
       <ul class="search-results" id="search-results" hidden></ul>
@@ -197,6 +198,6 @@
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden><div class="sheet-grip"></div><div id="sheet-body"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="src/main.js?v=10"></script>
+  <script type="module" src="src/main.js?v=11"></script>
 </body>
 </html>

@@ -126,7 +126,7 @@
     "recenter": "Recenter"
   },
   "plan": {
-    "search": "Where to?",
+    "search": "Where to? (or paste a Google Maps link)",
     "hint": "Search an address or place near you, or tap the map. Coloured dots are points of interest: tap one to go there. Running favours bike paths.",
     "pinned": "Point on the map",
     "computing": "Computing routes to {name}…",
@@ -148,7 +148,10 @@
     "more": "Swipe up to see all {n} routes",
     "less": "Collapse",
     "drag": "Expand or collapse the panel",
-    "recent": "Recent"
+    "recent": "Recent",
+    "clear": "Clear destination",
+    "appleMaps": "Apple Maps",
+    "shareNoPlace": "This link doesn't include the address. In Google Maps, tap Share then Copy, and paste the whole text here."
   },
   "nav": {
     "depart": "Head straight",

@@ -60,6 +60,14 @@ async function boot() {
   const live = await store.loadLive();
   if (live?.tracker) showResume(live);
   if (params.get('demo')) openDemo(params.get('demo'));
+  // partage reçu (Android : « Partager » depuis Google Maps vers Running)
+  const shared = [params.get('title'), params.get('text'), params.get('url')].filter(Boolean).join('\n');
+  if (shared && !S.rec) {
+    history.replaceState(null, '', location.pathname);
+    if (S.sport === 'run') setSport('bike', false);
+    await openPlan();
+    useShared(shared);
+  }
 }
 
 function applyTheme() {
@@ -135,9 +143,18 @@ function bindEvents() {
   // recherche d'adresse
   let searchT = null, searchCtl = null;
   setupSheetDrag();
+  $('#search-clear').onclick = () => { clearDest(); $('#plan-search').focus(); };
+  // coller : on lit le texte brut (le champ supprimerait les retours à la ligne entre nom et adresse)
+  $('#plan-search').addEventListener('paste', (e) => {
+    const txt = e.clipboardData?.getData('text') || '';
+    if (/https?:\/\//.test(txt) || /\n/.test(txt.trim())) { e.preventDefault(); useShared(txt); }
+  });
   $('#plan-search').addEventListener('input', (e) => {
     clearTimeout(searchT);
+    $('#search-clear').hidden = !e.target.value && !S.dest;
     const q = e.target.value.trim();
+    // lien ou texte collé depuis Google Maps / Plans
+    if (/https?:\/\//.test(q) || /\n/.test(e.target.value)) { useShared(e.target.value); return; }
     if (q.length < 3) { $('#search-results').hidden = true; return; }
     searchT = setTimeout(async () => {
       searchCtl?.abort(); searchCtl = new AbortController();
@@ -737,7 +754,34 @@ function renderSearch(res, failed = false) {
 }
 const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+function clearDest() {
+  S.dest = null; S.routes = [];
+  if (S.planMap) { M.clearRoutes(S.planMap); M.setDestination(S.planMap, null); }
+  $('#plan-search').value = '';
+  $('#search-results').hidden = true;
+  $('#search-clear').hidden = true;
+  renderPlanSheet();
+}
+
+/** Lieu partagé (lien ou texte de Google Maps / Plans) : coordonnées directes, sinon recherche de l'adresse. */
+async function useShared(text) {
+  const sh = net.parseShared(text);
+  if (!sh) { renderPlanSheet(t('plan.shareNoPlace')); return; }
+  $('#plan-search').value = sh.name || sh.query || '';
+  $('#plan-search').blur();
+  if (sh.lat != null) { setDest({ name: sh.name || t('plan.pinned'), detail: '', lat: sh.lat, lon: sh.lon }); return; }
+  try {
+    const c = S.planMap?.getCenter();
+    const near = S.pos ? [S.pos.lat, S.pos.lon] : c ? [c.lat, c.lng] : DEFAULT_CENTER;
+    let res = await net.geocode(sh.query, { near, lang: getLanguage() });
+    if (!res.length && sh.name && sh.name !== sh.query) res = await net.geocode(sh.name, { near, lang: getLanguage() });
+    if (!res.length) { renderPlanSheet(t('plan.noResult')); return; }
+    setDest({ ...res[0], name: sh.name || res[0].name, detail: res[0].detail });
+  } catch { renderPlanSheet(t('plan.offline')); }
+}
+
 async function setDest(d) {
+  $('#search-clear').hidden = false;
   S.dest = d;
   if (d.name && d.name !== t('plan.pinned')) store.addRecentDest({ name: d.name, detail: d.detail || '', lat: d.lat, lon: d.lon });
   S.routes = []; S.routeSel = 0; S.profiles = {};
@@ -880,6 +924,7 @@ function renderPlanSheet(error = null, loading = false) {
   // Le bouton Démarrer vient tout de suite, puis l'itinéraire choisi ; on glisse vers le haut pour voir les autres.
   body.innerHTML = `
     <div class="sheet-head"><h2 style="font-size:18px">${escapeHtml(S.dest.name)}</h2><button class="icon-btn" id="plan-clear">${icon('close')}</button></div>
+    ${(() => { const l = net.mapsLinks(S.dest); return `<div class="maps-links"><a href="${l.google}" target="_blank" rel="noopener">${icon('external')}Google Maps</a><a href="${l.apple}" target="_blank" rel="noopener">${icon('external')}${t('plan.appleMaps')}</a></div>`; })()}
     <button class="btn btn-go" id="plan-go">${icon('navarrow')}${t('plan.go')}</button>
     <div class="routes" role="radiogroup">${cards}</div>
     ${S.routes.length > 1 ? `<button class="plan-more" id="plan-more">${t('plan.more', { n: S.routes.length })}</button>` : ''}
@@ -888,7 +933,7 @@ function renderPlanSheet(error = null, loading = false) {
   const more = $('#plan-more');
   if (more) more.onclick = () => setSheetState(S.sheetState === 'open' ? 'peek' : 'open');
   body.querySelectorAll('.route-card').forEach((b) => { b.onclick = () => selectRoute(+b.dataset.i); });
-  $('#plan-clear').onclick = () => { S.dest = null; S.routes = []; M.clearRoutes(S.planMap); M.setDestination(S.planMap, null); $('#plan-search').value = ''; renderPlanSheet(); };
+  $('#plan-clear').onclick = clearDest;
   $('#plan-go').onclick = startNavigation;
   requestAnimationFrame(() => setSheetState(S.sheetState || 'peek'));
   if (p) requestAnimationFrame(() => lineChart($('#plan-profile'), { x: p.d, y: p.alt, color: '#13a87e', height: 96, fmtX: (v) => `${fmtNum(v / 1000, v < 10000 ? 1 : 0)} km`, fmtY: (v) => `${fmtInt(v)} m`, minSpan: 20, label: t('m.alt') }));
