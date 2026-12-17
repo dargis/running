@@ -760,7 +760,7 @@ function renderPlanSheet(error = null, loading = false) {
     return;
   }
   if (loading || !S.routes.length) { body.innerHTML = `<p class="plan-hint">${t('plan.computing', { name: escapeHtml(S.dest.name) })}</p>`; return; }
-  const w = S.weather;
+  const w = S.sport === 'bike' ? S.weather : null;
   const cards = S.routes.map((r, i) => {
     const p = S.profiles[i];
     const head = w && w.wind >= 8 ? net.headwindShare(r.coords, w.windDir) : null;
