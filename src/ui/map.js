@@ -64,6 +64,7 @@ export function toGrey(str, kind) {
   let [h, sat, l, a] = c;
   if (kind === 'text') l = 0.9 - l * 0.3;
   else if (kind === 'halo') l = 0.2;
+  else if (kind === 'water') { l = 0.2; sat = Math.max(sat, 0.25); h = 205; }
   else if (kind === 'road') l = 0.15 + (1 - l) * 0.6;
   else l = Math.min(0.5, 0.32 + (1 - l) * 0.6);
   return hsl([h, kind === 'area' ? Math.min(sat * 0.5, 0.22) : Math.min(sat, 0.35), Math.max(0, Math.min(1, l)), a]);
@@ -84,7 +85,7 @@ async function greyStyle() {
         const road = /road|street|highway|bridge|tunnel|path|rail|aeroway/i.test(ly.id) && ly.type === 'line';
         for (const k of Object.keys(p)) {
           if (!/color/.test(k)) continue;
-          const kind = k === 'text-color' ? 'text' : k === 'text-halo-color' ? 'halo' : road ? 'road' : 'area';
+          const kind = k === 'text-color' ? 'text' : k === 'text-halo-color' ? 'halo' : /water/i.test(ly.id) ? 'water' : road ? 'road' : 'area';
           p[k] = mapColors(p[k], kind);
         }
       }
