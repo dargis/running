@@ -933,7 +933,13 @@ function renderPlanSheet(error = null, loading = false) {
     const recent = store.loadRecentDest();
     body.innerHTML = `<p class="plan-hint">${t(bike ? 'plan.hint' : 'plan.hintFoot')}</p>
       ${recent.length ? `<h3 class="plan-sub">${t('plan.recent')}</h3><div class="recent-list">${recent.map((r, i) => `<button class="recent-item" data-i="${i}">${icon('pin')}<span><b>${escapeHtml(r.name)}</b>${r.detail ? `<small>${escapeHtml(r.detail)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
+      ${navigator.clipboard?.readText ? `<button class="btn btn-ghost btn-wide" id="plan-paste">${icon('pin')}${t('plan.paste')}</button>` : ''}
       <button class="btn btn-ghost btn-wide" data-action="start">${icon('play')}${t(bike ? 'home.freeRide' : 'plan.freeFoot')}</button>`;
+    const pb = $('#plan-paste');
+    if (pb) pb.onclick = async () => {
+      try { const txt = await navigator.clipboard.readText(); if (txt.trim()) useShared(txt); else renderPlanSheet(t('plan.pasteEmpty')); }
+      catch { renderPlanSheet(t('plan.pasteEmpty')); }
+    };
     body.querySelectorAll('.recent-item').forEach((b) => { b.onclick = () => { const r = recent[+b.dataset.i]; $('#plan-search').value = r.name; setDest(r); }; });
     hydrateIcons(body);
     return;

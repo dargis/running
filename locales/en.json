@@ -152,7 +152,9 @@
     "recent": "Recent",
     "clear": "Clear destination",
     "appleMaps": "Apple Maps",
-    "shareNoPlace": "This link doesn't include the address. In Google Maps, tap Share then Copy, and paste the whole text here."
+    "shareNoPlace": "This link doesn't include the address. In Google Maps, tap Share then Copy, and paste the whole text here.",
+    "paste": "Paste a place copied from Google Maps",
+    "pasteEmpty": "Nothing to paste. In Google Maps, open the place, tap Share then Copy, and come back here."
   },
   "nav": {
     "depart": "Head straight",

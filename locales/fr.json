@@ -153,7 +153,9 @@
     "recent": "Récents",
     "clear": "Effacer la destination",
     "appleMaps": "Plans",
-    "shareNoPlace": "Ce lien ne contient pas l'adresse. Dans Google Maps, touche Partager puis Copier, et colle tout le texte ici."
+    "shareNoPlace": "Ce lien ne contient pas l'adresse. Dans Google Maps, touche Partager puis Copier, et colle tout le texte ici.",
+    "paste": "Coller un lieu copié dans Google Maps",
+    "pasteEmpty": "Rien à coller. Dans Google Maps, ouvre le lieu, touche Partager puis Copier, et reviens ici."
   },
   "nav": {
     "depart": "Pars tout droit",
