@@ -125,6 +125,9 @@ export async function createMap(container, { theme = 'light', center = [-73.569,
   map.on('webglcontextlost', () => mapProblem(container, new Error('WebGL context lost')));
   map._ml = ml;
   map._theme = theme; map._soft = soft;
+  // couches à remettre après chaque changement de fond de carte (lieux d'intérêt…)
+  map._hooks = [];
+  map.on('style.load', () => { for (const f of map._hooks) { try { f(); } catch { /* style incomplet */ } } });
   // sources du fond de carte : tout le reste (tracés, itinéraires) est à nous et survit aux changements de thème
   map.once('load', () => { map._baseSources = new Set(Object.keys(map.getStyle().sources || {})); });
   let fellBack = false;
@@ -154,6 +157,52 @@ export async function setTheme(map, theme) {
       const layers = prev.layers.filter((l) => l.source && mine[l.source]);
       return { ...next, sources: { ...next.sources, ...mine }, layers: [...next.layers, ...layers] };
     },
+  });
+}
+
+// ------------------------------------------------------------------ lieux d'intérêt
+// Tirés des tuiles OpenMapTiles déjà chargées (aucun service de plus) : attraits touristiques,
+// parcs, cafés, services vélo. Un toucher sur un lieu en fait la destination.
+const POI_GROUPS = {
+  culture: { color: '#e8590c', classes: ['attraction', 'museum', 'monument', 'castle', 'theatre', 'art_gallery', 'zoo', 'aquarium', 'viewpoint', 'place_of_worship', 'library', 'cinema', 'music'] },
+  nature: { color: '#2f9e44', classes: ['park', 'garden', 'nature_reserve', 'picnic_site', 'beach', 'campsite', 'swimming', 'playground'] },
+  food: { color: '#c2255c', classes: ['cafe', 'ice_cream', 'bakery', 'restaurant', 'fast_food', 'bar', 'pub', 'beer'] },
+  bike: { color: '#3b5bdb', classes: ['bicycle', 'bicycle_rental', 'bicycle_parking', 'drinking_water'] },
+};
+const POI_CLASSES = Object.values(POI_GROUPS).flatMap((g) => g.classes);
+const poiColor = ['match', ['get', 'class'], ...Object.values(POI_GROUPS).flatMap((g) => [g.classes, g.color]), '#868e96'];
+const poiName = ['coalesce', ['get', 'name:fr'], ['get', 'name:latin'], ['get', 'name']];
+const POI_LAYERS = ['pois', 'pois-label'];
+
+export function addPois(map, onPick) {
+  const add = () => {
+    const st = map.getStyle();
+    const src = Object.keys(st.sources || {}).find((k) => st.sources[k].type === 'vector');
+    if (!src || map.getLayer('pois')) return;
+    // on masque les icônes d'origine du style : nos pastilles sont plus lisibles et touchables
+    for (const l of st.layers) if (l['source-layer'] === 'poi') map.setLayoutProperty(l.id, 'visibility', 'none');
+    const filter = ['all', ['in', ['get', 'class'], ['literal', POI_CLASSES]], ['has', 'name'],
+      ['<=', ['coalesce', ['get', 'rank'], 30], ['step', ['zoom'], 4, 14, 12, 15, 25, 16, 99]]];
+    const dark = map._theme === 'dark';
+    map.addLayer({ id: 'pois', type: 'circle', source: src, 'source-layer': 'poi', minzoom: 12.5, filter,
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 4.5, 17, 7.5], 'circle-color': poiColor,
+        'circle-stroke-width': 2, 'circle-stroke-color': dark ? '#1f232b' : '#ffffff' } });
+    map.addLayer({ id: 'pois-label', type: 'symbol', source: src, 'source-layer': 'poi', minzoom: 14, filter,
+      layout: { 'text-field': poiName, 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true },
+      paint: { 'text-color': poiColor, 'text-halo-color': dark ? '#1f232b' : '#ffffff', 'text-halo-width': 1.6 } });
+  };
+  map._hooks.push(add);
+  if (map.isStyleLoaded()) add();
+  map.on('click', (e) => {
+    const layers = POI_LAYERS.filter((l) => map.getLayer(l));
+    if (!layers.length) return;
+    const p = e.point, r = 14;
+    const f = map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers })[0];
+    if (!f) return;
+    e.poiHandled = true;
+    const pr = f.properties;
+    const [lon, lat] = f.geometry.coordinates;
+    onPick({ name: pr['name:fr'] || pr['name:latin'] || pr.name, detail: '', lat, lon });
   });
 }
 

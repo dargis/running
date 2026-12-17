@@ -197,22 +197,41 @@ export async function footRoute(points, { signal } = {}) {
 }
 
 // ------------------------------------------------------------------ adresses
+/**
+ * Recherche d'adresses et de lieux, AUTOUR de `near` [lat, lon] : on se déplace à pied ou à vélo,
+ * donc on cherche d'abord dans un rayon d'environ 50 km, puis 300 km, et on trie par distance.
+ */
 export async function geocode(text, { near, lang = 'fr', signal } = {}) {
-  const params = new URLSearchParams({ q: text, limit: '6' });
-  if (['de', 'en', 'fr'].includes(lang)) params.set('lang', lang);
-  if (near) { params.set('lat', near[0].toFixed(4)); params.set('lon', near[1].toFixed(4)); }
+  const fromPhoton = (json) => json.features.map((f) => {
+    const p = f.properties;
+    const line2 = [p.street && (p.housenumber ? `${p.housenumber} ${p.street}` : p.street), p.city || p.town || p.village || p.district, p.state].filter(Boolean);
+    return { name: p.name || line2.shift() || text, detail: line2.filter((x) => x !== p.name).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
+  });
+  const box = (r) => [near[1] - r / Math.cos(near[0] * Math.PI / 180), near[0] - r, near[1] + r / Math.cos(near[0] * Math.PI / 180), near[0] + r].map((v) => v.toFixed(4)).join(',');
+  const photon = (extra) => {
+    const params = new URLSearchParams({ q: text, limit: '10', ...extra });
+    if (['de', 'en', 'fr'].includes(lang)) params.set('lang', lang);
+    if (near) { params.set('lat', near[0].toFixed(4)); params.set('lon', near[1].toFixed(4)); params.set('location_bias_scale', '0.1'); params.set('zoom', '12'); }
+    return getJSON(`${PHOTON}?${params}`, { signal, timeout: 8000 }).then(fromPhoton);
+  };
+  const byDist = (list) => {
+    if (!near) return list;
+    for (const r of list) r.dist = haversine(near[0], near[1], r.lat, r.lon);
+    return list.sort((x, y) => x.dist - y.dist);
+  };
+  const dedupe = (list) => list.filter((r, i) => list.findIndex((o) => o.name === r.name && haversine(o.lat, o.lon, r.lat, r.lon) < 80) === i);
   try {
-    const json = await getJSON(`${PHOTON}?${params}`, { signal, timeout: 8000 });
-    return json.features.map((f) => {
-      const p = f.properties;
-      const line2 = [p.street && (p.housenumber ? `${p.housenumber} ${p.street}` : p.street), p.city || p.town || p.village, p.state].filter(Boolean);
-      return { name: p.name || line2.shift() || text, detail: line2.filter((x) => x !== p.name).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
-    });
+    if (!near) return await photon({});
+    let res = await photon({ bbox: box(0.45) });        // ~50 km
+    if (res.length < 3) res = res.concat(await photon({ bbox: box(2.7) })); // ~300 km
+    if (!res.length) res = await photon({});            // rien autour : on élargit au monde
+    return dedupe(byDist(res)).slice(0, 8);
   } catch (e) {
     if (signal?.aborted) throw e;
-    const p2 = new URLSearchParams({ q: text, format: 'jsonv2', limit: '6', 'accept-language': lang });
+    const p2 = new URLSearchParams({ q: text, format: 'jsonv2', limit: '8', 'accept-language': lang });
+    if (near) { p2.set('viewbox', box(0.45)); p2.set('bounded', '1'); }
     const json = await getJSON(`${NOMINATIM}?${p2}`, { signal });
-    return json.map((r) => ({ name: r.name || r.display_name.split(',')[0], detail: r.display_name.split(',').slice(1, 4).join(',').trim(), lat: +r.lat, lon: +r.lon }));
+    return byDist(json.map((r) => ({ name: r.name || r.display_name.split(',')[0], detail: r.display_name.split(',').slice(1, 4).join(',').trim(), lat: +r.lat, lon: +r.lon })));
   }
 }
 

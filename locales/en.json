@@ -127,7 +127,7 @@
   },
   "plan": {
     "search": "Where to?",
-    "hint": "Search an address or tap the map to choose your destination. Running suggests up to three routes on bike paths, with their elevation.",
+    "hint": "Search an address or place near you, or tap the map. Coloured dots are points of interest: tap one to go there. Running favours bike paths.",
     "pinned": "Point on the map",
     "computing": "Computing routes to {name}…",
     "fastest": "Fastest",
@@ -139,7 +139,7 @@
     "noRoute": "No bike route found to this point.",
     "needGps": "Your location is needed to compute a route.",
     "windNote": "Wind {v} km/h from {dir}: the % is the share of the route into the wind.",
-    "hintFoot": "Search an address or tap the map to choose your destination. Running favours trails, parks and quiet streets.",
+    "hintFoot": "Search an address or place near you, or tap the map. Coloured dots are points of interest: tap one to go there. Running favours trails and parks.",
     "recommended": "Recommended",
     "bikeShare": "{v}% bike paths",
     "footShare": "{v}% trails and parks",
@@ -147,7 +147,8 @@
     "freeFoot": "No destination",
     "more": "Swipe up to see all {n} routes",
     "less": "Collapse",
-    "drag": "Expand or collapse the panel"
+    "drag": "Expand or collapse the panel",
+    "recent": "Recent"
   },
   "nav": {
     "depart": "Head straight",
@@ -522,7 +523,7 @@
     "wipeSure": "Tap again to erase everything",
     "wiped": "All activities erased",
     "about": "Running · free, no account, no ads. Your activities never leave this phone. Maps OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. Routing: OSRM (FOSSGIS). Terrain and weather: Open-Meteo.",
-    "themeHint": "System follows your phone's setting. Sun turns dark at sunset and light at sunrise, wherever you are."
+    "themeHint": "System follows your phone's setting. Sun stays light from 1 h before sunrise to 1 h after sunset, wherever you are, then turns dark."
   },
   "install": {
     "title": "Install Running",

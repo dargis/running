@@ -142,7 +142,9 @@ function bindEvents() {
     searchT = setTimeout(async () => {
       searchCtl?.abort(); searchCtl = new AbortController();
       try {
-        const res = await net.geocode(q, { near: S.pos ? [S.pos.lat, S.pos.lon] : null, lang: getLanguage(), signal: searchCtl.signal });
+        const c = S.planMap?.getCenter();
+        const near = S.pos ? [S.pos.lat, S.pos.lon] : c ? [c.lat, c.lng] : DEFAULT_CENTER;
+        const res = await net.geocode(q, { near, lang: getLanguage(), signal: searchCtl.signal });
         renderSearch(res);
       } catch (err) { if (err.name !== 'AbortError') renderSearch([], true); }
     }, 350);
@@ -693,7 +695,10 @@ async function openPlan() {
   if (!S.planMap) {
     const c = S.pos ? [S.pos.lon, S.pos.lat] : [DEFAULT_CENTER[1], DEFAULT_CENTER[0]];
     S.planMap = await M.createMap($('#plan-map'), { theme: mapTheme(), center: c, zoom: 13.5 });
+    // lieux d'intérêt : un toucher en fait la destination (écouteur posé avant celui de la carte)
+    M.addPois(S.planMap, (poi) => { $('#plan-search').value = poi.name; setDest(poi); });
     S.planMap.on('click', (e) => {
+      if (e.poiHandled) return;
       const ll = e.lngLat;
       // toucher un itinéraire proposé le sélectionne, sinon on fixe la destination
       const hit = S.routes.length ? S.planMap.queryRenderedFeatures(e.point, { layers: ['routes', 'routes-casing'].filter((l) => S.planMap.getLayer(l)) }) : [];
@@ -734,6 +739,7 @@ const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 async function setDest(d) {
   S.dest = d;
+  if (d.name && d.name !== t('plan.pinned')) store.addRecentDest({ name: d.name, detail: d.detail || '', lat: d.lat, lon: d.lon });
   S.routes = []; S.routeSel = 0; S.profiles = {};
   M.setDestination(S.planMap, [d.lat, d.lon]);
   if (!S.pos) {
@@ -775,7 +781,6 @@ function setSheetState(state) {
   const sheet = $('#plan-sheet');
   if (!S.routes.length) state = 'open';
   S.sheetState = state;
-  sheet.style.setProperty('--sheet-off', '0px');
   const off = state === 'peek' ? Math.max(0, sheet.offsetHeight - sheetPeekHeight()) : 0;
   sheet.style.setProperty('--sheet-off', `${off}px`);
   sheet.classList.toggle('collapsed', off > 0);
@@ -783,37 +788,66 @@ function setSheetState(state) {
   const more = $('#plan-more');
   if (more) more.textContent = state === 'open' ? t('plan.less') : t('plan.more', { n: S.routes.length });
 }
+// Glisser le panneau : au doigt (événements tactiles, plus fiables sur iPhone) et à la souris.
+// Replié : on le glisse de n'importe où. Ouvert : par la poignée, le titre, ou en tirant vers le bas
+// la liste quand elle est déjà tout en haut (comme les panneaux d'Apple Plans).
 function setupSheetDrag() {
-  const sheet = $('#plan-sheet'), grip = $('#plan-grip');
-  let y0 = 0, off0 = 0, t0 = 0, moved = false, active = false;
+  const sheet = $('#plan-sheet'), body = $('#plan-body');
+  let d = null; // geste en cours
   const cur = () => parseFloat(sheet.style.getPropertyValue('--sheet-off')) || 0;
-  const start = (e) => {
-    if (e.target.closest('button:not(#plan-grip), input, a') || !S.routes.length) return;
-    if (!sheet.classList.contains('collapsed') && !e.target.closest('#plan-grip, .sheet-head')) return;
-    active = true; moved = false; y0 = e.clientY; off0 = cur(); t0 = performance.now();
-    sheet.classList.add('dragging');
-    sheet.setPointerCapture?.(e.pointerId);
+  const begin = (y, target) => {
+    if (!S.routes.length || target.closest('input, a')) return;
+    d = { y0: y, off0: cur(), t0: performance.now(), last: y, dragging: false,
+      fromHandle: !!target.closest('#plan-grip, .sheet-head') && !target.closest('#plan-clear'),
+      onButton: !!target.closest('button') };
   };
-  const move = (e) => {
-    if (!active) return;
-    const dy = e.clientY - y0;
-    if (Math.abs(dy) > 4) moved = true;
-    const max = sheet.offsetHeight - 90;
-    sheet.style.setProperty('--sheet-off', `${Math.max(0, Math.min(max, off0 + dy))}px`);
+  const moveTo = (y, ev) => {
+    if (!d) return;
+    const dy = y - d.y0;
+    if (!d.dragging) {
+      if (Math.abs(dy) < 6) return;
+      const collapsed = sheet.classList.contains('collapsed');
+      // ouvert, sur la liste : on fait défiler, sauf si on tire vers le bas depuis le haut de la liste
+      if (!collapsed && !d.fromHandle && !(dy > 0 && body.scrollTop <= 0)) { d = null; return; }
+      d.dragging = true; d.y0 = y; d.off0 = cur();
+      sheet.classList.add('dragging');
+    }
+    ev?.cancelable && ev.preventDefault();
+    const max = Math.max(0, sheet.offsetHeight - 70);
+    sheet.style.setProperty('--sheet-off', `${Math.max(0, Math.min(max, d.off0 + (y - d.y0)))}px`);
+    d.last = y;
   };
-  const end = (e) => {
-    if (!active) return;
-    active = false;
+  const finish = (target) => {
+    if (!d) return;
+    const g = d; d = null;
     sheet.classList.remove('dragging');
-    const dy = e.clientY - y0, v = dy / Math.max(1, performance.now() - t0);
-    if (!moved) { if (e.target.closest('#plan-grip')) setSheetState(S.sheetState === 'open' ? 'peek' : 'open'); else sheet.style.setProperty('--sheet-off', `${off0}px`); return; }
-    setSheetState(v < -0.3 || (v <= 0.3 && dy < -40) ? 'open' : v > 0.3 || dy > 40 ? 'peek' : S.sheetState);
+    if (g.dragging) { sheet.dataset.justDragged = '1'; setTimeout(() => delete sheet.dataset.justDragged, 350); }
+    if (!g.dragging) {
+      // simple toucher de la poignée : ouvre ou replie
+      if (target?.closest?.('#plan-grip')) setSheetState(S.sheetState === 'open' ? 'peek' : 'open');
+      return;
+    }
+    const dy = g.last - g.y0, v = dy / Math.max(1, performance.now() - g.t0);
+    const peekOff = Math.max(0, sheet.offsetHeight - sheetPeekHeight());
+    const now = cur();
+    // vers le haut → ouvert ; vers le bas → replié ; lent : la position la plus proche
+    const state = v < -0.25 ? 'open' : v > 0.25 ? 'peek' : now < peekOff / 2 ? 'open' : 'peek';
+    setSheetState(state);
   };
-  sheet.addEventListener('pointerdown', start);
-  sheet.addEventListener('pointermove', move);
-  sheet.addEventListener('pointerup', end);
-  sheet.addEventListener('pointercancel', end);
-  grip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheetState(S.sheetState === 'open' ? 'peek' : 'open'); } });
+  sheet.addEventListener('touchstart', (e) => begin(e.touches[0].clientY, e.target), { passive: true });
+  sheet.addEventListener('touchmove', (e) => moveTo(e.touches[0].clientY, e), { passive: false });
+  sheet.addEventListener('touchend', (e) => finish(e.target));
+  sheet.addEventListener('touchcancel', () => finish(null));
+  // souris (ordinateur)
+  sheet.addEventListener('mousedown', (e) => {
+    begin(e.clientY, e.target);
+    const mm = (ev) => moveTo(ev.clientY, ev);
+    const mu = (ev) => { removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); finish(ev.target); };
+    addEventListener('mousemove', mm); addEventListener('mouseup', mu);
+  });
+  // un glissement ne doit pas déclencher le bouton sous le doigt
+  sheet.addEventListener('click', (e) => { if (sheet.dataset.justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  $('#plan-grip').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheetState(S.sheetState === 'open' ? 'peek' : 'open'); } });
 }
 
 function renderPlanSheet(error = null, loading = false) {
@@ -822,8 +856,11 @@ function renderPlanSheet(error = null, loading = false) {
   if (error) { body.innerHTML = `<p class="plan-hint">${error}</p>`; return; }
   if (!S.dest) {
     const bike = S.sport === 'bike';
+    const recent = store.loadRecentDest();
     body.innerHTML = `<p class="plan-hint">${t(bike ? 'plan.hint' : 'plan.hintFoot')}</p>
+      ${recent.length ? `<h3 class="plan-sub">${t('plan.recent')}</h3><div class="recent-list">${recent.map((r, i) => `<button class="recent-item" data-i="${i}">${icon('pin')}<span><b>${escapeHtml(r.name)}</b>${r.detail ? `<small>${escapeHtml(r.detail)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
       <button class="btn btn-ghost btn-wide" data-action="start">${icon('play')}${t(bike ? 'home.freeRide' : 'plan.freeFoot')}</button>`;
+    body.querySelectorAll('.recent-item').forEach((b) => { b.onclick = () => { const r = recent[+b.dataset.i]; $('#plan-search').value = r.name; setDest(r); }; });
     hydrateIcons(body);
     return;
   }

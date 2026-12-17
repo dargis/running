@@ -46,6 +46,12 @@ export function loadSettings() {
   return { ...DEFAULT_SETTINGS, ...s, autoPause: { ...DEFAULT_SETTINGS.autoPause, ...(s.autoPause || {}) }, voiceEvery: { ...DEFAULT_SETTINGS.voiceEvery, ...(s.voiceEvery || {}) } };
 }
 export const saveSettings = (s) => save('settings', s);
+// destinations récentes (6 au plus, la plus récente d'abord)
+export const loadRecentDest = () => load('recentDest', []);
+export function addRecentDest(d) {
+  const list = loadRecentDest().filter((r) => r.name !== d.name);
+  save('recentDest', [d, ...list].slice(0, 6));
+}
 export const loadInstallAsk = () => ({ count: 0, last: 0, ...load('installAsk', {}) });
 export const saveInstallAsk = (v) => save('installAsk', v);
 

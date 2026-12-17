@@ -128,7 +128,7 @@
   },
   "plan": {
     "search": "Où vas-tu ?",
-    "hint": "Cherche une adresse ou touche la carte pour choisir ta destination. Running te propose jusqu'à trois itinéraires sur pistes cyclables, avec leur dénivelé.",
+    "hint": "Cherche une adresse ou un lieu près de toi, ou touche un point de la carte. Les pastilles de couleur sont des lieux d'intérêt : touche-les pour y aller. Running privilégie les pistes cyclables.",
     "pinned": "Point sur la carte",
     "computing": "Calcul des itinéraires vers {name}…",
     "fastest": "Le plus rapide",
@@ -140,7 +140,7 @@
     "noRoute": "Aucun itinéraire cyclable trouvé vers ce point.",
     "needGps": "Il faut ta position pour calculer un itinéraire.",
     "windNote": "Vent de {v} km/h du {dir} : le % indique la part du trajet face au vent.",
-    "hintFoot": "Cherche une adresse ou touche la carte pour choisir ta destination. Running privilégie les sentiers, les parcs et les rues tranquilles.",
+    "hintFoot": "Cherche une adresse ou un lieu près de toi, ou touche un point de la carte. Les pastilles de couleur sont des lieux d'intérêt : touche-les pour y aller. Running privilégie les sentiers et les parcs.",
     "recommended": "Recommandé",
     "bikeShare": "{v} % pistes cyclables",
     "footShare": "{v} % sentiers et parcs",
@@ -148,7 +148,8 @@
     "freeFoot": "Sans destination",
     "more": "Glisse vers le haut pour voir les {n} itinéraires",
     "less": "Réduire",
-    "drag": "Agrandir ou réduire le panneau"
+    "drag": "Agrandir ou réduire le panneau",
+    "recent": "Récents"
   },
   "nav": {
     "depart": "Pars tout droit",
@@ -523,7 +524,7 @@
     "wipeSure": "Touche encore pour tout effacer",
     "wiped": "Toutes les sorties ont été effacées",
     "about": "Running · gratuit, sans compte, sans publicité. Tes sorties ne quittent pas ce téléphone. Cartes OpenFreeMap © OpenMapTiles, données © contributeurs OpenStreetMap. Itinéraires : OSRM (FOSSGIS). Relief et météo : Open-Meteo.",
-    "themeHint": "Système suit le réglage de ton téléphone. Soleil passe en sombre au coucher du soleil et en clair à son lever, là où tu es."
+    "themeHint": "Système suit le réglage de ton téléphone. Soleil reste clair de 1 h avant le lever à 1 h après le coucher du soleil, là où tu es, puis passe en sombre."
   },
   "install": {
     "title": "Installe Running",

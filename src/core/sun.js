@@ -24,9 +24,12 @@ export function sunTimes(date, lat, lon) {
   return { rise: toMs(jTransit - H / 360), set: toMs(jTransit + H / 360) };
 }
 
-/** Fait-il jour à cet instant ? */
-export function isDaylight(now, lat, lon) {
+/**
+ * Fait-il assez clair dehors ? `margin` (ms) prolonge le jour avant le lever et après le coucher :
+ * le ciel est déjà clair environ une heure avant le lever et le reste une heure après le coucher.
+ */
+export function isDaylight(now, lat, lon, margin = 3600000) {
   const { rise, set } = sunTimes(new Date(now), lat, lon);
   if (rise == null) return false;
-  return now >= rise && now < set;
+  return now >= rise - margin && now < set + margin;
 }
