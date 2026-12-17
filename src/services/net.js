@@ -219,7 +219,8 @@ export async function geocode(text, { near, lang = 'fr', signal } = {}) {
     for (const r of list) r.dist = haversine(near[0], near[1], r.lat, r.lon);
     return list.sort((x, y) => x.dist - y.dist);
   };
-  const dedupe = (list) => list.filter((r, i) => list.findIndex((o) => o.name === r.name && haversine(o.lat, o.lon, r.lat, r.lon) < 80) === i);
+  // une même rue revient en plusieurs tronçons : on n'en garde qu'un
+  const dedupe = (list) => list.filter((r, i) => list.findIndex((o) => o.name === r.name && o.detail === r.detail && haversine(o.lat, o.lon, r.lat, r.lon) < 2000) === i);
   try {
     if (!near) return await photon({});
     let res = await photon({ bbox: box(0.45) });        // ~50 km

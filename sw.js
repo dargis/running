@@ -1,5 +1,5 @@
 // Service worker : l'application fonctionne hors ligne ; les tuiles de carte déjà vues restent disponibles.
-const VERSION = 'running-v1.3.0';
+const VERSION = 'running-v1.3.1';
 const TILES = 'running-tiles-v1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'manifest.fr.webmanifest', 'src/styles.css', 'src/main.js', 'src/i18n.js',
@@ -41,9 +41,10 @@ self.addEventListener('fetch', (e) => {
   // cache: 'no-cache' : toujours revalider auprès du serveur (évite une vieille version gardée par le navigateur).
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' }).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`); // erreur passagère : on sert la copie gardée
       const copy = res.clone();
       caches.open(VERSION).then((c) => c.put(e.request, copy));
       return res;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('index.html')))
+    }).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || (await caches.match('index.html')) || fetch(e.request))
   );
 });

@@ -35,9 +35,16 @@ export function resolveLanguage({ url = null, stored = null, preferred = [], sup
 async function fetchJSON(path) {
   const inline = globalThis.__RUNNING_LOCALES__;
   if (inline) return inline[path];
-  const res = await fetch(new URL(`../locales/${path}.json`, import.meta.url));
-  if (!res.ok) throw new Error(`locale ${path}: ${res.status}`);
-  return res.json();
+  // l'hébergeur répond parfois une erreur passagère (503) : on réessaie avant d'abandonner
+  const url = new URL(`../locales/${path}.json`, import.meta.url);
+  for (let i = 0; ; i++) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.json();
+      if (i >= 2) throw new Error(`locale ${path}: ${res.status}`);
+    } catch (e) { if (i >= 2) throw e; }
+    await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+  }
 }
 async function ensure(code) {
   if (!dicts[code]) dicts[code] = await fetchJSON(code);
