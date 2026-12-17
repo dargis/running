@@ -7,6 +7,7 @@ import { simplifyIdx, haversine, cumulative } from './core/geo.js';
 import { loopPath, gridPath, simulate, repeatPath, outAndBack } from './core/sim.js';
 import { hrMaxFromAge, hrZone } from './core/energy.js';
 import { estimateSteps } from './core/steps.js';
+import { isDaylight } from './core/sun.js';
 import * as store from './services/store.js';
 import * as net from './services/net.js';
 import * as sensors from './services/sensors.js';
@@ -55,6 +56,7 @@ async function boot() {
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
   previewGps();
+  setTimeout(maybeAskInstall, 1500);
   const live = await store.loadLive();
   if (live?.tracker) showResume(live);
   if (params.get('demo')) openDemo(params.get('demo'));
@@ -62,11 +64,20 @@ async function boot() {
 
 function applyTheme() {
   const pref = S.settings.theme;
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = pref === 'auto' ? (dark ? 'dark' : 'light') : pref;
+  let theme = pref;
+  if (pref === 'system') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  else if (pref === 'sun') {
+    const [lat, lon] = S.pos ? [S.pos.lat, S.pos.lon] : DEFAULT_CENTER;
+    theme = isDaylight(Date.now(), lat, lon) ? 'light' : 'dark';
+  }
+  const before = document.documentElement.dataset.theme;
   document.documentElement.dataset.theme = theme;
   $('#meta-theme').setAttribute('content', theme === 'light' ? '#f4f5fb' : theme === 'dark' ? '#0e1120' : '#000000');
+  // les cartes déjà ouvertes changent de style avec l'application
+  if (before && before !== theme) for (const m of [S.planMap, S.rideMap, S.recMap, S.sumMap]) if (m) M.setTheme(m, mapTheme());
 }
+// thème « Soleil » : on revérifie chaque minute (le lever ou le coucher peut survenir pendant une sortie)
+setInterval(() => { if (S.settings?.theme === 'sun') applyTheme(); }, 60000);
 const mapTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
 function buildLangPicker() {
@@ -123,6 +134,7 @@ function bindEvents() {
   window.addEventListener('beforeunload', () => { if (S.rec) saveLiveNow(); });
   // recherche d'adresse
   let searchT = null, searchCtl = null;
+  setupSheetDrag();
   $('#plan-search').addEventListener('input', (e) => {
     clearTimeout(searchT);
     const q = e.target.value.trim();
@@ -731,8 +743,9 @@ async function setDest(d) {
   try {
     const routes = await net.routesFor(S.sport, [S.pos.lat, S.pos.lon], [d.lat, d.lon]);
     S.routes = routes;
+    S.sheetState = 'peek';
     M.drawRoutes(S.planMap, routes, 0);
-    M.fitTo(S.planMap, routes.flatMap((r) => r.coords), { top: 80, bottom: Math.round(innerHeight * 0.45), left: 30, right: 30 }, true);
+    M.fitTo(S.planMap, routes.flatMap((r) => r.coords), { top: 80, bottom: Math.round(innerHeight * 0.32), left: 30, right: 30 }, true);
     renderPlanSheet();
     // profils d'altitude (en parallèle, facultatifs)
     routes.forEach((r, i) => net.routeProfile(r.coords, 80).then((p) => { S.profiles[i] = p; renderPlanSheet(); }).catch(() => {}));
@@ -749,8 +762,63 @@ function selectRoute(i) {
   vibrate(8);
 }
 
+// ---------------------------------------------------------------- panneau glissant
+// Deux positions : « peek » (Démarrer + itinéraire choisi visibles, la carte dégagée) et « open » (tout).
+function sheetPeekHeight() {
+  const sheet = $('#plan-sheet');
+  const card = sheet.querySelector('.route-card[aria-checked="true"]') || sheet.querySelector('.route-card');
+  if (!card) return sheet.offsetHeight;
+  // carte et panneau bougent ensemble : la différence ne dépend pas du décalage en cours
+  return Math.min(sheet.offsetHeight, card.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top + 14);
+}
+function setSheetState(state) {
+  const sheet = $('#plan-sheet');
+  if (!S.routes.length) state = 'open';
+  S.sheetState = state;
+  sheet.style.setProperty('--sheet-off', '0px');
+  const off = state === 'peek' ? Math.max(0, sheet.offsetHeight - sheetPeekHeight()) : 0;
+  sheet.style.setProperty('--sheet-off', `${off}px`);
+  sheet.classList.toggle('collapsed', off > 0);
+  if (state === 'open') $('#plan-body').scrollTop = 0;
+  const more = $('#plan-more');
+  if (more) more.textContent = state === 'open' ? t('plan.less') : t('plan.more', { n: S.routes.length });
+}
+function setupSheetDrag() {
+  const sheet = $('#plan-sheet'), grip = $('#plan-grip');
+  let y0 = 0, off0 = 0, t0 = 0, moved = false, active = false;
+  const cur = () => parseFloat(sheet.style.getPropertyValue('--sheet-off')) || 0;
+  const start = (e) => {
+    if (e.target.closest('button:not(#plan-grip), input, a') || !S.routes.length) return;
+    if (!sheet.classList.contains('collapsed') && !e.target.closest('#plan-grip, .sheet-head')) return;
+    active = true; moved = false; y0 = e.clientY; off0 = cur(); t0 = performance.now();
+    sheet.classList.add('dragging');
+    sheet.setPointerCapture?.(e.pointerId);
+  };
+  const move = (e) => {
+    if (!active) return;
+    const dy = e.clientY - y0;
+    if (Math.abs(dy) > 4) moved = true;
+    const max = sheet.offsetHeight - 90;
+    sheet.style.setProperty('--sheet-off', `${Math.max(0, Math.min(max, off0 + dy))}px`);
+  };
+  const end = (e) => {
+    if (!active) return;
+    active = false;
+    sheet.classList.remove('dragging');
+    const dy = e.clientY - y0, v = dy / Math.max(1, performance.now() - t0);
+    if (!moved) { if (e.target.closest('#plan-grip')) setSheetState(S.sheetState === 'open' ? 'peek' : 'open'); else sheet.style.setProperty('--sheet-off', `${off0}px`); return; }
+    setSheetState(v < -0.3 || (v <= 0.3 && dy < -40) ? 'open' : v > 0.3 || dy > 40 ? 'peek' : S.sheetState);
+  };
+  sheet.addEventListener('pointerdown', start);
+  sheet.addEventListener('pointermove', move);
+  sheet.addEventListener('pointerup', end);
+  sheet.addEventListener('pointercancel', end);
+  grip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheetState(S.sheetState === 'open' ? 'peek' : 'open'); } });
+}
+
 function renderPlanSheet(error = null, loading = false) {
   const body = $('#plan-body');
+  if (error || loading || !S.dest || !S.routes.length) { const sh = $('#plan-sheet'); sh.style.setProperty('--sheet-off', '0px'); sh.classList.remove('collapsed'); }
   if (error) { body.innerHTML = `<p class="plan-hint">${error}</p>`; return; }
   if (!S.dest) {
     const bike = S.sport === 'bike';
@@ -772,15 +840,20 @@ function renderPlanSheet(error = null, loading = false) {
       <span class="rc-tag">${tag}</span></button>`;
   }).join('');
   const p = S.profiles[S.routeSel];
+  // Le bouton Démarrer vient tout de suite, puis l'itinéraire choisi ; on glisse vers le haut pour voir les autres.
   body.innerHTML = `
     <div class="sheet-head"><h2 style="font-size:18px">${escapeHtml(S.dest.name)}</h2><button class="icon-btn" id="plan-clear">${icon('close')}</button></div>
+    <button class="btn btn-go" id="plan-go">${icon('navarrow')}${t('plan.go')}</button>
     <div class="routes" role="radiogroup">${cards}</div>
+    ${S.routes.length > 1 ? `<button class="plan-more" id="plan-more">${t('plan.more', { n: S.routes.length })}</button>` : ''}
     ${w && w.wind >= 8 ? `<p class="wind-note">${icon('wind')}${t('plan.windNote', { v: fmtInt(w.wind), dir: windArrow(w.windDir) })}</p>` : ''}
-    <div class="profile" id="plan-profile"></div>
-    <button class="btn btn-go" id="plan-go">${icon('navarrow')}${t('plan.go')}</button>`;
+    <div class="profile" id="plan-profile"></div>`;
+  const more = $('#plan-more');
+  if (more) more.onclick = () => setSheetState(S.sheetState === 'open' ? 'peek' : 'open');
   body.querySelectorAll('.route-card').forEach((b) => { b.onclick = () => selectRoute(+b.dataset.i); });
   $('#plan-clear').onclick = () => { S.dest = null; S.routes = []; M.clearRoutes(S.planMap); M.setDestination(S.planMap, null); $('#plan-search').value = ''; renderPlanSheet(); };
   $('#plan-go').onclick = startNavigation;
+  requestAnimationFrame(() => setSheetState(S.sheetState || 'peek'));
   if (p) requestAnimationFrame(() => lineChart($('#plan-profile'), { x: p.d, y: p.alt, color: '#13a87e', height: 96, fmtX: (v) => `${fmtNum(v / 1000, v < 10000 ? 1 : 0)} km`, fmtY: (v) => `${fmtInt(v)} m`, minSpan: 20, label: t('m.alt') }));
 }
 
@@ -1331,14 +1404,58 @@ function openFiche(k, fromList = false) {
 }
 
 // ---------------------------------------------------------------------- réglages
+// ====================================================================== installation
+// Dans un onglet de navigateur, Running perd l'écran plein, l'icône et une partie du hors-ligne.
+// On propose donc l'installation dès la première visite (au plus 3 fois, espacées de 3 jours).
+let installEvt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installEvt = null; store.saveInstallAsk({ count: 99, last: Date.now() }); });
+const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function maybeAskInstall() {
+  if (isStandalone() || SIM || params.get('demo') || S.rec || S.screen !== 'home') return;
+  const a = store.loadInstallAsk();
+  if (a.count >= 3 || Date.now() - a.last < 3 * 86400000) return;
+  store.saveInstallAsk({ count: a.count + 1, last: Date.now() });
+  openInstall();
+}
+
+function openInstall() {
+  const ios = isIOS();
+  const steps = ios
+    ? `<ol class="install-steps">
+        <li><span class="install-ico">${icon('iosshare')}</span><span>${t('install.ios1')}</span></li>
+        <li><span class="install-ico">${icon('addsquare')}</span><span>${t('install.ios2')}</span></li>
+        <li><span class="install-ico">${icon('install')}</span><span>${t('install.ios3')}</span></li>
+      </ol>`
+    : installEvt ? '' : `<p class="install-text">${t('install.other')}</p>`;
+  openSheet(`
+    <div class="sheet-head"><h2>${t('install.title')}</h2><button class="icon-btn" data-action="close-sheet">${icon('close')}</button></div>
+    <div class="install-hero"><img src="icons/icon.svg" alt="" width="64" height="64"><p class="install-text">${t('install.why')}</p></div>
+    ${steps}
+    <div class="sheet-actions">
+      ${installEvt ? `<button class="btn btn-go btn-wide" id="install-go">${icon('install')}${t('install.go')}</button>` : `<button class="btn btn-primary btn-wide" data-action="close-sheet">${t('install.ok')}</button>`}
+      <button class="btn btn-ghost btn-wide" data-action="close-sheet">${t('install.later')}</button>
+    </div>`);
+  const go = $('#install-go');
+  if (go) go.onclick = async () => {
+    const e = installEvt; installEvt = null;
+    closeSheet();
+    try { await e.prompt(); } catch { /* refus ou navigateur sans invite */ }
+  };
+}
+
 function openSettings() {
   const s = S.settings;
   const sw = (id, on, label, small = '') => `<label class="switch-row"><span class="switch-text">${label}${small ? `<small>${small}</small>` : ''}</span><input type="checkbox" class="switch" id="${id}" ${on ? 'checked' : ''}></label>`;
   const num = (id, v, label, unit, min, max, small = '') => `<label class="field-row"><span class="switch-text">${label}${small ? `<small>${small}</small>` : ''}</span><span><input class="num-input" type="number" inputmode="numeric" id="${id}" value="${v ?? ''}" min="${min}" max="${max}" placeholder="${unit === 'bpm' ? fmtInt(hrMaxFromAge(s.age)) : ''}"> ${unit}</span></label>`;
   openSheet(`
     <div class="sheet-head"><h2>${t('settings.title')}</h2><button class="icon-btn" data-action="close-sheet">${icon('close')}</button></div>
+    ${isStandalone() ? '' : `<button class="menu-item install-item" id="set-install">${icon('install')}${t('install.menu')}</button>`}
     <div class="group"><h3>${t('settings.theme')}</h3>
-      <div class="segmented" id="set-theme">${['auto', 'light', 'dark', 'contrast'].map((k) => `<button data-v="${k}" aria-checked="${s.theme === k}">${t(`settings.themes.${k}`)}</button>`).join('')}</div></div>
+      <div class="segmented" id="set-theme">${['system', 'sun', 'light', 'dark', 'contrast'].map((k) => `<button data-v="${k}" aria-checked="${s.theme === k}">${t(`settings.themes.${k}`)}</button>`).join('')}</div>
+      <p class="set-hint">${t('settings.themeHint')}</p></div>
     <div class="group"><h3>${t('settings.profile')}</h3>
       ${num('set-weight', s.weight, t('settings.weight'), 'kg', 30, 200, t('settings.weightHelp'))}
       ${num('set-height', s.height, t('settings.height'), 'cm', 120, 220, t('settings.heightHelp'))}
@@ -1368,6 +1485,8 @@ function openSettings() {
       <button class="menu-item danger" id="set-wipe">${icon('trash')}${t('settings.wipe')}</button>
     </div>
     <p class="about">${t('settings.about')}</p>`);
+  const si = $('#set-install');
+  if (si) si.onclick = () => { closeSheet(); setTimeout(openInstall, 300); };
   $('#set-theme').onclick = (e) => {
     const b = e.target.closest('[data-v]'); if (!b) return;
     s.theme = b.dataset.v; $$('#set-theme button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));

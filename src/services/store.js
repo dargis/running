@@ -22,7 +22,7 @@ export function remove(key) {
 }
 
 export const DEFAULT_SETTINGS = {
-  theme: 'auto',          // auto | light | dark | contrast
+  theme: 'system',        // system (suit le téléphone) | sun (lever/coucher du soleil) | light | dark | contrast
   sport: 'run',
   weight: 75,             // kg
   height: 175,            // cm
@@ -42,9 +42,12 @@ export const DEFAULT_SETTINGS = {
 };
 export function loadSettings() {
   const s = load('settings', {});
+  if (s.theme === 'auto') s.theme = 'system'; // ancien nom
   return { ...DEFAULT_SETTINGS, ...s, autoPause: { ...DEFAULT_SETTINGS.autoPause, ...(s.autoPause || {}) }, voiceEvery: { ...DEFAULT_SETTINGS.voiceEvery, ...(s.voiceEvery || {}) } };
 }
 export const saveSettings = (s) => save('settings', s);
+export const loadInstallAsk = () => ({ count: 0, last: 0, ...load('installAsk', {}) });
+export const saveInstallAsk = (v) => save('installAsk', v);
 
 // ------------------------------------------------------------------ IndexedDB
 const DB_NAME = 'running';

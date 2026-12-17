@@ -124,6 +124,9 @@ export async function createMap(container, { theme = 'light', center = [-73.569,
   }
   map.on('webglcontextlost', () => mapProblem(container, new Error('WebGL context lost')));
   map._ml = ml;
+  map._theme = theme; map._soft = soft;
+  // sources du fond de carte : tout le reste (tracés, itinéraires) est à nous et survit aux changements de thème
+  map.once('load', () => { map._baseSources = new Set(Object.keys(map.getStyle().sources || {})); });
   let fellBack = false;
   map.on('error', (e) => {
     const msg = String(e?.error?.message || '');
@@ -135,6 +138,23 @@ export async function createMap(container, { theme = 'light', center = [-73.569,
   });
   await new Promise((resolve) => { if (map.loaded()) resolve(); else { map.once('load', resolve); setTimeout(resolve, 8000); } });
   return map;
+}
+
+/** Change le fond de carte (clair/sombre) en gardant tracés, itinéraires et marqueurs. */
+export async function setTheme(map, theme) {
+  if (!map || map._theme === theme) return;
+  map._theme = theme;
+  const style = theme === 'dark' ? await greyStyle() : map._soft ? STYLES.soft : STYLES.light;
+  const base = map._baseSources || new Set();
+  map.setStyle(style, {
+    transformStyle: (prev, next) => {
+      if (!prev) return next;
+      map._baseSources = new Set(Object.keys(next.sources || {}));
+      const mine = Object.fromEntries(Object.entries(prev.sources).filter(([k]) => !base.has(k)));
+      const layers = prev.layers.filter((l) => l.source && mine[l.source]);
+      return { ...next, sources: { ...next.sources, ...mine }, layers: [...next.layers, ...layers] };
+    },
+  });
 }
 
 /** Ajoute ou remplace une source GeoJSON. */

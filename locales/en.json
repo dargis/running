@@ -144,7 +144,10 @@
     "bikeShare": "{v}% bike paths",
     "footShare": "{v}% trails and parks",
     "noRouteFoot": "No walking route found to this point.",
-    "freeFoot": "No destination"
+    "freeFoot": "No destination",
+    "more": "Swipe up to see all {n} routes",
+    "less": "Collapse",
+    "drag": "Expand or collapse the panel"
   },
   "nav": {
     "depart": "Head straight",
@@ -470,7 +473,8 @@
     "language": "Language",
     "theme": "Theme",
     "themes": {
-      "auto": "Auto",
+      "system": "System",
+      "sun": "Sun",
       "light": "Light",
       "dark": "Dark",
       "contrast": "Contrast"
@@ -517,6 +521,19 @@
     "wipe": "Erase all activities",
     "wipeSure": "Tap again to erase everything",
     "wiped": "All activities erased",
-    "about": "Running · free, no account, no ads. Your activities never leave this phone. Maps OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. Routing: OSRM (FOSSGIS). Terrain and weather: Open-Meteo."
+    "about": "Running · free, no account, no ads. Your activities never leave this phone. Maps OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. Routing: OSRM (FOSSGIS). Terrain and weather: Open-Meteo.",
+    "themeHint": "System follows your phone's setting. Sun turns dark at sunset and light at sunrise, wherever you are."
+  },
+  "install": {
+    "title": "Install Running",
+    "why": "Running is made to be installed: full screen, an icon on your home screen, instant launch, and it works without a network. It takes 10 seconds and no App Store.",
+    "ios1": "Tap Safari's Share button (at the bottom, or top right in Chrome).",
+    "ios2": "Scroll and choose “Add to Home Screen”.",
+    "ios3": "Tap “Add”, then open Running from your home screen.",
+    "other": "In your browser menu, choose “Install app” or “Add to Home screen”.",
+    "go": "Install",
+    "ok": "Got it",
+    "later": "Later",
+    "menu": "Install the app"
   }
 }

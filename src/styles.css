@@ -287,9 +287,19 @@ button.card:active { transform: scale(.98); }
 .search-results b { font-size: 15px; }
 .search-results small { font-size: 12.5px; color: var(--ink2); }
 .plan-sheet {
-  position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; max-height: 62dvh; overflow: auto; background: var(--surface); border-radius: 24px 24px 0 0;
-  box-shadow: 0 -10px 40px rgb(0 0 0 / .18); padding: 6px 16px calc(var(--safe-b) + 14px);
+  position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; max-height: 78dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 40px rgb(0 0 0 / .18); padding: 0 16px calc(var(--safe-b) + 14px);
+  transform: translateY(var(--sheet-off, 0px)); transition: transform .32s var(--ease); touch-action: pan-y;
 }
+/* replié : tout le panneau se glisse ; ouvert : la poignée et le titre se glissent, la liste défile */
+.plan-sheet.collapsed, .plan-sheet .plan-grip, .plan-sheet .sheet-head { touch-action: none; }
+.plan-sheet.dragging { transition: none; }
+#plan-body { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+.plan-sheet.collapsed #plan-body { overflow: hidden; }
+.plan-grip { flex: none; display: grid; place-items: center; height: 26px; margin: 0 -16px; cursor: grab; touch-action: none; }
+.plan-grip span { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+.plan-sheet .btn-go { margin: 2px 0 10px; }
+.plan-more { display: block; width: 100%; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink3); padding: 2px 0 6px; }
 .plan-hint { font-size: 14px; color: var(--ink2); margin: 4px 2px 10px; line-height: 1.45; }
 .routes { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
 .route-card { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 14px; border-radius: 16px; background: var(--bg2); border: 2.5px solid transparent; text-align: left; }
@@ -466,3 +476,14 @@ button.card:active { transform: scale(.98); }
 .map-fallback svg { width: 100%; height: 100%; }
 .map-problem { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 5; padding: 8px 10px; border-radius: 10px; background: rgba(229,72,77,.92); color: #fff; font-size: 12px; line-height: 1.35; }
 .rc-share { display: block; font-size: 12px; font-weight: 600; color: #13a87e; margin-top: 2px; }
+.set-hint { margin: 8px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
+#set-theme { flex-wrap: wrap; }
+.install-hero { display: flex; gap: 14px; align-items: center; margin: 4px 0 12px; }
+.install-hero img { border-radius: 16px; box-shadow: var(--shadow); flex: none; }
+.install-text { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink2); }
+.install-steps { list-style: none; counter-reset: s; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.install-steps li { counter-increment: s; display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--bg2); font-size: 14.5px; line-height: 1.4; }
+.install-steps li::before { content: counter(s); font-weight: 850; color: var(--accent); width: 14px; flex: none; }
+.install-ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--surface); color: var(--accent); }
+.install-ico svg { width: 20px; height: 20px; }
+.install-item { margin-bottom: 14px; color: var(--accent); font-weight: 750; }

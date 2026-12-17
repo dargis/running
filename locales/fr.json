@@ -145,7 +145,10 @@
     "bikeShare": "{v} % pistes cyclables",
     "footShare": "{v} % sentiers et parcs",
     "noRouteFoot": "Aucun itinéraire à pied trouvé vers ce point.",
-    "freeFoot": "Sans destination"
+    "freeFoot": "Sans destination",
+    "more": "Glisse vers le haut pour voir les {n} itinéraires",
+    "less": "Réduire",
+    "drag": "Agrandir ou réduire le panneau"
   },
   "nav": {
     "depart": "Pars tout droit",
@@ -471,7 +474,8 @@
     "language": "Langue",
     "theme": "Thème",
     "themes": {
-      "auto": "Auto",
+      "system": "Système",
+      "sun": "Soleil",
       "light": "Clair",
       "dark": "Sombre",
       "contrast": "Contraste"
@@ -518,6 +522,19 @@
     "wipe": "Effacer toutes les sorties",
     "wipeSure": "Touche encore pour tout effacer",
     "wiped": "Toutes les sorties ont été effacées",
-    "about": "Running · gratuit, sans compte, sans publicité. Tes sorties ne quittent pas ce téléphone. Cartes OpenFreeMap © OpenMapTiles, données © contributeurs OpenStreetMap. Itinéraires : OSRM (FOSSGIS). Relief et météo : Open-Meteo."
+    "about": "Running · gratuit, sans compte, sans publicité. Tes sorties ne quittent pas ce téléphone. Cartes OpenFreeMap © OpenMapTiles, données © contributeurs OpenStreetMap. Itinéraires : OSRM (FOSSGIS). Relief et météo : Open-Meteo.",
+    "themeHint": "Système suit le réglage de ton téléphone. Soleil passe en sombre au coucher du soleil et en clair à son lever, là où tu es."
+  },
+  "install": {
+    "title": "Installe Running",
+    "why": "Running est fait pour être installé : plein écran, icône sur ton écran d'accueil, ouverture instantanée, et il fonctionne même sans réseau. Ça prend 10 secondes et ce n'est pas l'App Store.",
+    "ios1": "Touche le bouton Partager de Safari (en bas de l'écran, ou en haut à droite dans Chrome).",
+    "ios2": "Fais défiler et choisis « Sur l'écran d'accueil ».",
+    "ios3": "Touche « Ajouter », puis ouvre Running depuis ton écran d'accueil.",
+    "other": "Dans le menu de ton navigateur, choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+    "go": "Installer",
+    "ok": "J'ai compris",
+    "later": "Plus tard",
+    "menu": "Installer l'application"
   }
 }

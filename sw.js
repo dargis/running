@@ -1,9 +1,9 @@
 // Service worker : l'application fonctionne hors ligne ; les tuiles de carte déjà vues restent disponibles.
-const VERSION = 'running-v1.1.4';
+const VERSION = 'running-v1.2.0';
 const TILES = 'running-tiles-v1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'manifest.fr.webmanifest', 'src/styles.css', 'src/main.js', 'src/i18n.js',
-  'src/core/geo.js', 'src/core/filters.js', 'src/core/energy.js', 'src/core/tracker.js', 'src/core/analysis.js', 'src/core/nav.js', 'src/core/steps.js', 'src/core/sim.js',
+  'src/core/geo.js', 'src/core/filters.js', 'src/core/energy.js', 'src/core/tracker.js', 'src/core/analysis.js', 'src/core/nav.js', 'src/core/steps.js', 'src/core/sim.js', 'src/core/sun.js',
   'src/services/store.js', 'src/services/net.js', 'src/services/sensors.js', 'src/services/gpx.js',
   'src/ui/icons.js', 'src/ui/feedback.js', 'src/ui/map.js', 'src/ui/charts.js', 'src/ui/format.js',
   'locales/index.json', 'locales/en.json', 'locales/fr.json',
