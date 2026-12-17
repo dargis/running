@@ -21,7 +21,7 @@ export function loadMapLib() {
   return libP;
 }
 
-const DEBUG = /[?&]debug\b/.test(location.search);
+const DEBUG = typeof location !== "undefined" && /[?&]debug\b/.test(location.search);
 /** Affiche dans la boîte de la carte pourquoi elle ne s'affiche pas (au lieu d'un carré vide). */
 function mapProblem(container, err) {
   if (!container) return;
@@ -30,6 +30,69 @@ function mapProblem(container, err) {
   const c = document.createElement('canvas');
   const gl = c.getContext('webgl2') ? 'WebGL2' : c.getContext('webgl') ? 'WebGL1' : 'no WebGL';
   el.textContent = `Carte indisponible / Map unavailable — ${String(err?.message || err).slice(0, 160)} [${gl}]`;
+}
+
+// ------------------------------------------------------------------ thème sombre gris
+// Le style « dark » d'OpenFreeMap est presque noir. On part du style clair Positron
+// et on inverse sa luminosité : fond gris ardoise, routes plus foncées, textes clairs.
+function parseColor(str) {
+  let m = /^#([0-9a-f]{3,8})$/i.exec(str);
+  if (m) {
+    let h = m[1];
+    if (h.length <= 4) h = [...h].map((c) => c + c).join('');
+    const n = (i) => parseInt(h.slice(i, i + 2), 16) / 255;
+    return rgbToHsl(n(0), n(2), n(4), h.length === 8 ? n(6) : 1);
+  }
+  m = /^rgba?\(([^)]+)\)$/i.exec(str);
+  if (m) { const v = m[1].split(/[ ,/]+/).map(parseFloat); return rgbToHsl(v[0] / 255, v[1] / 255, v[2] / 255, v[3] ?? 1); }
+  m = /^hsla?\(([^)]+)\)$/i.exec(str);
+  if (m) { const v = m[1].split(/[ ,/]+/).map(parseFloat); return [v[0], v[1] / 100, v[2] / 100, v[3] ?? 1]; }
+  return null;
+}
+function rgbToHsl(r, g, b, a) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, l, a];
+  const d = max - min, sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, sat, l, a];
+}
+const hsl = ([h, sat, l, a]) => `hsla(${h.toFixed(0)}, ${(sat * 100).toFixed(0)}%, ${(l * 100).toFixed(0)}%, ${a})`;
+/** Clair → gris : très clair (fond, routes) devient gris moyen/foncé, foncé (textes) devient clair. */
+export function toGrey(str, kind) {
+  const c = typeof str === 'string' && parseColor(str.trim());
+  if (!c) return str;
+  let [h, sat, l, a] = c;
+  if (kind === 'text') l = 0.9 - l * 0.3;
+  else if (kind === 'halo') l = 0.2;
+  else if (kind === 'road') l = 0.15 + (1 - l) * 0.6;
+  else l = Math.min(0.5, 0.32 + (1 - l) * 0.6);
+  return hsl([h, kind === 'area' ? Math.min(sat * 0.5, 0.22) : Math.min(sat, 0.35), Math.max(0, Math.min(1, l)), a]);
+}
+function mapColors(v, kind) {
+  if (typeof v === 'string') return toGrey(v, kind);
+  if (Array.isArray(v)) return v.map((x) => mapColors(x, kind));
+  if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = mapColors(v[k], kind); return o; }
+  return v;
+}
+let greyP = null;
+async function greyStyle() {
+  if (!greyP) {
+    greyP = fetch(STYLES.soft).then((r) => r.json()).then((st) => {
+      for (const ly of st.layers || []) {
+        const p = ly.paint;
+        if (!p) continue;
+        const road = /road|street|highway|bridge|tunnel|path|rail|aeroway/i.test(ly.id) && ly.type === 'line';
+        for (const k of Object.keys(p)) {
+          if (!/color/.test(k)) continue;
+          const kind = k === 'text-color' ? 'text' : k === 'text-halo-color' ? 'halo' : road ? 'road' : 'area';
+          p[k] = mapColors(p[k], kind);
+        }
+      }
+      return st;
+    }).catch(() => STYLES.dark);
+  }
+  const st = await greyP;
+  return typeof st === 'string' ? st : structuredClone(st);
 }
 
 const STYLES = {
@@ -46,7 +109,7 @@ const RASTER = {
 
 export async function createMap(container, { theme = 'light', center = [-73.569, 45.527], zoom = 13, interactive = true, soft = false } = {}) {
   let ml, map;
-  const style = theme === 'dark' ? STYLES.dark : soft ? STYLES.soft : STYLES.light;
+  const style = theme === 'dark' ? await greyStyle() : soft ? STYLES.soft : STYLES.light;
   try {
     ml = await loadMapLib();
     map = new ml.Map({
