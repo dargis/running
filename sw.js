@@ -1,5 +1,5 @@
 // Service worker : l'application fonctionne hors ligne ; les tuiles de carte déjà vues restent disponibles.
-const VERSION = 'running-v1.0.1';
+const VERSION = 'running-v1.0.2';
 const TILES = 'running-tiles-v1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'manifest.fr.webmanifest', 'src/styles.css', 'src/main.js', 'src/i18n.js',
@@ -7,7 +7,7 @@ const ASSETS = [
   'src/services/store.js', 'src/services/net.js', 'src/services/sensors.js', 'src/services/gpx.js',
   'src/ui/icons.js', 'src/ui/feedback.js', 'src/ui/map.js', 'src/ui/charts.js', 'src/ui/format.js',
   'locales/index.json', 'locales/en.json', 'locales/fr.json',
-  'vendor/maplibre/maplibre-gl.mjs', 'vendor/maplibre/maplibre-gl-worker.mjs', 'vendor/maplibre/maplibre-gl.css',
+  'vendor/maplibre/maplibre-gl.js', 'vendor/maplibre/maplibre-gl.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
 ];
 const TILE_HOSTS = ['tiles.openfreemap.org', 'tile.openstreetmap.org'];

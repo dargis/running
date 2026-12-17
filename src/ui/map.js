@@ -8,7 +8,15 @@ export function loadMapLib() {
     css.rel = 'stylesheet';
     css.href = new URL('../../vendor/maplibre/maplibre-gl.css', import.meta.url).href;
     document.head.appendChild(css);
-    libP = import('../../vendor/maplibre/maplibre-gl.mjs');
+    // Version UMD (MapLibre 5) : la plus compatible avec Safari sur iPhone.
+    libP = new Promise((resolve, reject) => {
+      if (window.maplibregl) return resolve(window.maplibregl);
+      const s = document.createElement('script');
+      s.src = new URL('../../vendor/maplibre/maplibre-gl.js', import.meta.url).href;
+      s.onload = () => (window.maplibregl ? resolve(window.maplibregl) : reject(new Error('maplibre')));
+      s.onerror = () => { libP = null; reject(new Error('maplibre')); };
+      document.head.appendChild(s);
+    });
   }
   return libP;
 }

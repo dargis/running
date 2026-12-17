@@ -9,7 +9,7 @@
     "serve": "npx --yes http-server -c-1 -p 8080 ."
   },
   "devDependencies": {
-    "maplibre-gl": "^6.22.0",
+    "maplibre-gl": "^5.24.2",
     "playwright-core": "^1.65.1"
   },
   "type": "module"
