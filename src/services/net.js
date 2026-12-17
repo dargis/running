@@ -70,7 +70,9 @@ const BR_CMD = {
   17: ['turn', 'slight left'], 18: ['turn', 'slight right'],
 };
 const isBikeWay = (tags) => /highway=cycleway|cycleway(:\w+)?=(track|lane|opposite_lane|opposite_track|shared_busway)|bicycle=designated|highway=path[^]*bicycle=(yes|designated)/.test(tags);
-const isFootWay = (tags) => /highway=(footway|path|pedestrian|track|steps|living_street|bridleway)/.test(tags);
+// Trottoirs et passages piétons exclus : on compte les vrais sentiers, parcs et rues piétonnes.
+const isFootWay = (tags) => /highway=(path|pedestrian|track|steps|living_street|bridleway)/.test(tags)
+  || (/highway=footway/.test(tags) && !/footway=(sidewalk|crossing)/.test(tags));
 
 /** Itinéraire BRouter (GeoJSON) → même forme que parseOsrm. */
 export function parseBrouter(json, sport = 'bike') {
@@ -94,6 +96,8 @@ export function parseBrouter(json, sport = 'bike') {
   for (const h of pr.voicehints || []) {
     const c = BR_CMD[h[1]];
     if (!c || !coords[h[0]]) continue;
+    // à pied, les légers changements de direction (trottoirs, traverses) ne sont pas annoncés
+    if (sport !== 'bike' && (c[0] === 'fork' || c[1].startsWith('slight'))) continue;
     steps.push({ type: c[0], modifier: c[1], name: '', exit: h[2] || undefined, location: coords[h[0]], distance: h[3], duration: 0 });
   }
   const firstIdx = (pr.voicehints || []).find((h) => BR_CMD[h[1]])?.[0] ?? coords.length - 1;
