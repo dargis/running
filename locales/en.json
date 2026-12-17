@@ -3,12 +3,38 @@
     "title": "Running",
     "description": "Walk, run and ride tracking: clear stats, bike navigation with alternative routes, detailed summaries. Free, no account, your data stays on your phone."
   },
-  "common": { "back": "Back", "cancel": "Cancel", "ok": "Got it" },
-  "sport": { "walk": "Walk", "run": "Run", "bike": "Bike" },
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "ok": "Got it"
+  },
+  "sport": {
+    "walk": "Walk",
+    "run": "Run",
+    "bike": "Bike"
+  },
   "name": {
-    "walk": { "morning": "Morning walk", "noon": "Lunch walk", "afternoon": "Afternoon walk", "evening": "Evening walk", "night": "Night walk" },
-    "run": { "morning": "Morning run", "noon": "Lunch run", "afternoon": "Afternoon run", "evening": "Evening run", "night": "Night run" },
-    "bike": { "morning": "Morning ride", "noon": "Lunch ride", "afternoon": "Afternoon ride", "evening": "Evening ride", "night": "Night ride" }
+    "walk": {
+      "morning": "Morning walk",
+      "noon": "Lunch walk",
+      "afternoon": "Afternoon walk",
+      "evening": "Evening walk",
+      "night": "Night walk"
+    },
+    "run": {
+      "morning": "Morning run",
+      "noon": "Lunch run",
+      "afternoon": "Afternoon run",
+      "evening": "Evening run",
+      "night": "Night run"
+    },
+    "bike": {
+      "morning": "Morning ride",
+      "noon": "Lunch ride",
+      "afternoon": "Afternoon ride",
+      "evening": "Evening ride",
+      "night": "Night ride"
+    }
   },
   "home": {
     "sport": "Sport",
@@ -16,14 +42,17 @@
     "freeRide": "Free ride",
     "planRide": "Choose a destination",
     "hint": {
-      "walk": "The screen shows time, distance, speed, steps and energy. The map of your route waits for you at the end.",
+      "walk": "Just go: time, distance, speed and steps are shown. You can also choose a destination to be guided along trails and parks.",
       "run": "The screen shows time, distance, pace and energy. A voice announces every kilometre. The map waits for you at the end.",
       "bike": "Pick a destination to compare routes and get turn-by-turn guidance, or head out on a free ride."
     },
     "thisWeek": "This week",
     "seeAll": "History",
     "moving": "moving",
-    "outings": { "one": "activity", "other": "activities" },
+    "outings": {
+      "one": "activity",
+      "other": "activities"
+    },
     "last": "Latest activity",
     "learnTitle": "Learn",
     "learnText": "Pace, cadence, elevation, heart-rate zones: understand your numbers to improve.",
@@ -32,7 +61,8 @@
     "privacy": "No account, no subscription: your activities stay on this phone. Maps © OpenStreetMap, OpenFreeMap.",
     "resumeKicker": "Interrupted activity",
     "resumeTitle": "Resume: {sport}",
-    "resume": "Resume"
+    "resume": "Resume",
+    "planFoot": "Choose a destination"
   },
   "gps": {
     "wait": "Searching for GPS…",
@@ -45,157 +75,448 @@
     "helpTitle": "Allow location",
     "helpText": "Running needs your location to measure distance. Open your browser settings (or Settings › Privacy › Location Services on iPhone), allow location for this site, then come back."
   },
-  "weather": { "feels": "feels {v}°" },
+  "weather": {
+    "feels": "feels {v}°"
+  },
   "m": {
-    "distance": "Distance", "time": "Time", "moving": "Moving time", "pace": "Pace", "avgPace": "Avg pace",
-    "speed": "Speed", "avgSpeed": "Avg speed", "maxSpeed": "Max speed", "energy": "Energy", "steps": "Steps",
-    "gain": "Elevation +", "gainShort": "Gain", "alt": "Elevation", "hr": "Heart rate", "power": "Avg power"
+    "distance": "Distance",
+    "time": "Time",
+    "moving": "Moving time",
+    "pace": "Pace",
+    "avgPace": "Avg pace",
+    "speed": "Speed",
+    "avgSpeed": "Avg speed",
+    "maxSpeed": "Max speed",
+    "energy": "Energy",
+    "steps": "Steps",
+    "gain": "Elevation +",
+    "gainShort": "Gain",
+    "alt": "Elevation",
+    "hr": "Heart rate",
+    "power": "Avg power"
   },
   "rec": {
-    "voice": "Voice announcements", "voiceOn": "Voice announcements on", "voiceOff": "Voice announcements off",
-    "map": "Show map", "pocket": "Pocket mode", "pocketHint": "Pocket mode: long-press to return",
-    "pause": "Pause", "resume": "Resume", "finish": "Finish", "paused": "Paused",
-    "autoPaused": "Auto-pause · stopped", "stopped": "Stopped", "waitingGps": "Waiting for GPS…",
-    "clockMoving": "Moving time · total {total}", "clockActive": "Elapsed time · moving {moving}",
-    "kcalRate": "{v} kcal/h", "cadence": "{v} steps/min", "estimated": "estimated (stride)",
-    "zone": "Zone {z} · {name}", "lastKm": "Kilometre {n}", "resumed": "Activity resumed where it left off"
+    "voice": "Voice announcements",
+    "voiceOn": "Voice announcements on",
+    "voiceOff": "Voice announcements off",
+    "map": "Show map",
+    "pocket": "Pocket mode",
+    "pocketHint": "Pocket mode: long-press to return",
+    "pause": "Pause",
+    "resume": "Resume",
+    "finish": "Finish",
+    "paused": "Paused",
+    "autoPaused": "Auto-pause · stopped",
+    "stopped": "Stopped",
+    "waitingGps": "Waiting for GPS…",
+    "clockMoving": "Moving time · total {total}",
+    "clockActive": "Elapsed time · moving {moving}",
+    "kcalRate": "{v} kcal/h",
+    "cadence": "{v} steps/min",
+    "estimated": "estimated (stride)",
+    "zone": "Zone {z} · {name}",
+    "lastKm": "Kilometre {n}",
+    "resumed": "Activity resumed where it left off"
   },
-  "ride": { "movingAvg": "Moving avg", "effectiveAvg": "Effective avg", "stops": "Stops", "overview": "Overview", "recenter": "Recenter" },
+  "ride": {
+    "movingAvg": "Moving avg",
+    "effectiveAvg": "Effective avg",
+    "stops": "Stops",
+    "overview": "Overview",
+    "recenter": "Recenter"
+  },
   "plan": {
     "search": "Where to?",
-    "hint": "Search an address or tap the map to set your destination. Running suggests up to three bike routes, with their elevation.",
+    "hint": "Search an address or tap the map to choose your destination. Running suggests up to three routes on bike paths, with their elevation.",
     "pinned": "Point on the map",
     "computing": "Computing routes to {name}…",
-    "fastest": "Fastest", "flattest": "Flattest", "alt": "Alternative {n}",
+    "fastest": "Fastest",
+    "flattest": "Flattest",
+    "alt": "Alternative {n}",
     "go": "Start navigation",
     "noResult": "No results",
     "offline": "Service unavailable: check your connection.",
     "noRoute": "No bike route found to this point.",
     "needGps": "Your location is needed to compute a route.",
-    "windNote": "Wind {v} km/h from {dir}: the % is the share of the route into the wind."
+    "windNote": "Wind {v} km/h from {dir}: the % is the share of the route into the wind.",
+    "hintFoot": "Search an address or tap the map to choose your destination. Running favours trails, parks and quiet streets.",
+    "recommended": "Recommended",
+    "bikeShare": "{v}% bike paths",
+    "footShare": "{v}% trails and parks",
+    "noRouteFoot": "No walking route found to this point.",
+    "freeFoot": "No destination"
   },
   "nav": {
-    "depart": "Head straight", "departOn": "Head out on {name}",
-    "arrive": "You have arrived", "arrived": "You have arrived at your destination",
-    "continue": "Continue straight", "continueOn": "Continue on {name}",
-    "roundabout": "At the roundabout, take exit {exit}", "roundaboutOn": "At the roundabout, take exit {exit} onto {name}",
-    "turn_left": "Turn left", "turn_left_on": "Turn left onto {name}",
-    "turn_right": "Turn right", "turn_right_on": "Turn right onto {name}",
-    "turn_slight_left": "Bear left", "turn_slight_left_on": "Bear left onto {name}",
-    "turn_slight_right": "Bear right", "turn_slight_right_on": "Bear right onto {name}",
-    "turn_sharp_left": "Turn sharp left", "turn_sharp_left_on": "Turn sharp left onto {name}",
-    "turn_sharp_right": "Turn sharp right", "turn_sharp_right_on": "Turn sharp right onto {name}",
-    "turn_uturn": "Make a U-turn", "turn_uturn_on": "Make a U-turn onto {name}",
-    "turn_straight": "Continue straight", "turn_straight_on": "Continue on {name}",
-    "inDist": "In {dist}, {instr}", "then": "Then", "eta": "Arrival",
-    "offRoute": "Off route", "backOnRoute": "Recalculating…", "rerouting": "Calculating a new route"
+    "depart": "Head straight",
+    "departOn": "Head out on {name}",
+    "arrive": "You have arrived",
+    "arrived": "You have arrived at your destination",
+    "continue": "Continue straight",
+    "continueOn": "Continue on {name}",
+    "roundabout": "At the roundabout, take exit {exit}",
+    "roundaboutOn": "At the roundabout, take exit {exit} onto {name}",
+    "turn_left": "Turn left",
+    "turn_left_on": "Turn left onto {name}",
+    "turn_right": "Turn right",
+    "turn_right_on": "Turn right onto {name}",
+    "turn_slight_left": "Bear left",
+    "turn_slight_left_on": "Bear left onto {name}",
+    "turn_slight_right": "Bear right",
+    "turn_slight_right_on": "Bear right onto {name}",
+    "turn_sharp_left": "Turn sharp left",
+    "turn_sharp_left_on": "Turn sharp left onto {name}",
+    "turn_sharp_right": "Turn sharp right",
+    "turn_sharp_right_on": "Turn sharp right onto {name}",
+    "turn_uturn": "Make a U-turn",
+    "turn_uturn_on": "Make a U-turn onto {name}",
+    "turn_straight": "Continue straight",
+    "turn_straight_on": "Continue on {name}",
+    "inDist": "In {dist}, {instr}",
+    "then": "Then",
+    "eta": "Arrival",
+    "offRoute": "Off route",
+    "backOnRoute": "Recalculating…",
+    "rerouting": "Calculating a new route"
   },
   "voice": {
-    "start": { "walk": "Walk started.", "run": "Run started. Have a good one.", "bike": "Ride started. Have a good ride." },
+    "start": {
+      "walk": "Walk started.",
+      "run": "Run started. Have a good one.",
+      "bike": "Ride started. Have a good ride."
+    },
     "split": "{km} kilometres. Time {time}. Split pace: {pace}.",
     "splitBike": "{km} kilometres. Average speed {avg} kilometres per hour. Time {time}.",
-    "paused": "Paused.", "resumed": "Resumed.",
+    "paused": "Paused.",
+    "resumed": "Resumed.",
     "finished": "Activity finished: {km} kilometres in {time}.",
-    "h": { "one": "{count} hour", "other": "{count} hours" },
-    "min": { "one": "{count} minute", "other": "{count} minutes" },
-    "s": { "one": "{count} second", "other": "{count} seconds" },
-    "km": "{v} kilometres", "m": "{v} metres"
+    "h": {
+      "one": "{count} hour",
+      "other": "{count} hours"
+    },
+    "min": {
+      "one": "{count} minute",
+      "other": "{count} minutes"
+    },
+    "s": {
+      "one": "{count} second",
+      "other": "{count} seconds"
+    },
+    "km": "{v} kilometres",
+    "m": "{v} metres"
   },
   "finish": {
-    "title": "Finish the activity?", "text": "{dist} km in {time}. The detailed summary comes next.",
-    "save": "Finish and see summary", "continue": "Keep going", "discard": "Discard without saving",
-    "discardSure": "Tap again to confirm", "tooShort": "Too short: nothing was saved."
+    "title": "Finish the activity?",
+    "text": "{dist} km in {time}. The detailed summary comes next.",
+    "save": "Finish and see summary",
+    "continue": "Keep going",
+    "discard": "Discard without saving",
+    "discardSure": "Tap again to confirm",
+    "tooShort": "Too short: nothing was saved."
   },
   "sum": {
-    "modeSpeed": "Speed", "modePace": "Pace", "modeAlt": "Elevation", "modePasses": "Passes", "modeHr": "Heart",
-    "passesLegend": "Passes:", "lapsShort": { "one": "{count} lap", "other": "{count} laps" },
+    "modeSpeed": "Speed",
+    "modePace": "Pace",
+    "modeAlt": "Elevation",
+    "modePasses": "Passes",
+    "modeHr": "Heart",
+    "passesLegend": "Passes:",
+    "lapsShort": {
+      "one": "{count} lap",
+      "other": "{count} laps"
+    },
     "speeds": "Speeds and time",
-    "movingAvg": "Moving", "movingAvgDesc": "Distance divided by the time you were moving: lights, stops and pauses excluded. Your true travel speed.",
-    "activeAvg": "Excluding pauses", "activeAvgDesc": "Short stops included (lights, intersections), manual pauses excluded.",
-    "effectiveAvg": "Effective (door to door)", "effectiveAvgDesc": "Distance divided by the total time since the start, everything included: the real time it took.",
-    "legMoving": "Moving {v}", "legStops": { "one": "{count} stop · {v}", "other": "{count} stops · {v}", "zero": "No stops" }, "legPaused": "Paused {v}",
-    "insights": "What your activity says", "charts": "Charts", "scrub": "Slide your finger to locate on the map",
-    "demOk": "terrain-corrected", "hrAvg": "avg {v} · max {max}",
-    "splitsKm": "Kilometre by kilometre", "splits5": "Every 5 km",
-    "laps": { "one": "{count} lap", "other": "{count} laps" },
-    "efforts": "Best efforts", "pr": "record",
-    "newRecords": { "one": "New personal record!", "other": "{count} new personal records!" },
-    "longest": "Longest activity", "half": "Half marathon", "marathon": "Marathon",
-    "share": "Share", "shareText": "{name}: {dist} km in {time} ({speed}, {gain} m gain) with Running.",
-    "copied": "Summary copied", "exportGpx": "Export GPX (Strava, Garmin…)", "gpxDone": "GPX file saved",
-    "rename": "Rename", "delete": "Delete", "deleteTitle": "Delete this activity?",
+    "movingAvg": "Moving",
+    "movingAvgDesc": "Distance divided by the time you were moving: lights, stops and pauses excluded. Your true travel speed.",
+    "activeAvg": "Excluding pauses",
+    "activeAvgDesc": "Short stops included (lights, intersections), manual pauses excluded.",
+    "effectiveAvg": "Effective (door to door)",
+    "effectiveAvgDesc": "Distance divided by the total time since the start, everything included: the real time it took.",
+    "legMoving": "Moving {v}",
+    "legStops": {
+      "one": "{count} stop · {v}",
+      "other": "{count} stops · {v}",
+      "zero": "No stops"
+    },
+    "legPaused": "Paused {v}",
+    "insights": "What your activity says",
+    "charts": "Charts",
+    "scrub": "Slide your finger to locate on the map",
+    "demOk": "terrain-corrected",
+    "hrAvg": "avg {v} · max {max}",
+    "splitsKm": "Kilometre by kilometre",
+    "splits5": "Every 5 km",
+    "laps": {
+      "one": "{count} lap",
+      "other": "{count} laps"
+    },
+    "efforts": "Best efforts",
+    "pr": "record",
+    "newRecords": {
+      "one": "New personal record!",
+      "other": "{count} new personal records!"
+    },
+    "longest": "Longest activity",
+    "half": "Half marathon",
+    "marathon": "Marathon",
+    "share": "Share",
+    "shareText": "{name}: {dist} km in {time} ({speed}, {gain} m gain) with Running.",
+    "copied": "Summary copied",
+    "exportGpx": "Export GPX (Strava, Garmin…)",
+    "gpxDone": "GPX file saved",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteTitle": "Delete this activity?",
     "deleteText": "It will be erased from this phone. Export it as GPX first if you want to keep it elsewhere.",
     "deleted": "Activity deleted"
   },
   "insight": {
-    "negativeSplit": { "title": "Negative split: {pct}% faster in the second half", "text": "You finished faster than you started. That's how the best runners pace themselves: start conservatively, then speed up." },
-    "positiveSplit": { "title": "Slowed {pct}% in the second half", "text": "You may have started too fast. Try starting 10 to 15 seconds per kilometre slower than your target pace." },
-    "steady": { "title": "Very steady pace", "text": "Your kilometres vary by only {cv}%: a steady rhythm costs less energy than a stop-and-go pace." },
-    "stopsCost": { "title": "{count} stops: {pct}% of total time", "text": "That's the gap between your moving and effective speeds. A route with fewer intersections could win that time back." },
-    "laps": { "title": "{count} laps detected", "text": "Running noticed you passed your starting point again. Switch the map to \"Passes\" to see the sections covered several times, and compare your laps below." },
-    "cadenceLow": { "title": "Cadence of {cad} steps/min", "text": "A cadence of 165–180 steps per minute, with shorter steps, often reduces impact on the knees. Raise it 5% at a time." },
-    "cadenceGood": { "title": "Great cadence: {cad} steps/min", "text": "Short, quick steps: the range most runners aim for to limit impact." },
-    "briskWalk": { "title": "Brisk walk: {cad} steps/min", "text": "Above 100 steps per minute, walking becomes moderate-intensity activity, the kind health guidelines recommend (150 minutes a week)." },
-    "hilly": { "title": "Hilly route: {m} m of climbing per km", "text": "Climbing slows your pace, which is normal. Check the elevation chart to see where you lost and regained time." },
-    "gaps": { "title": "Signal interrupted {count} times", "text": "The phone suspended GPS (screen locked or tunnel). The route was joined with a straight line. Keep the screen on (pocket mode) for perfect tracking." }
+    "negativeSplit": {
+      "title": "Negative split: {pct}% faster in the second half",
+      "text": "You finished faster than you started. That's how the best runners pace themselves: start conservatively, then speed up."
+    },
+    "positiveSplit": {
+      "title": "Slowed {pct}% in the second half",
+      "text": "You may have started too fast. Try starting 10 to 15 seconds per kilometre slower than your target pace."
+    },
+    "steady": {
+      "title": "Very steady pace",
+      "text": "Your kilometres vary by only {cv}%: a steady rhythm costs less energy than a stop-and-go pace."
+    },
+    "stopsCost": {
+      "title": "{count} stops: {pct}% of total time",
+      "text": "That's the gap between your moving and effective speeds. A route with fewer intersections could win that time back."
+    },
+    "laps": {
+      "title": "{count} laps detected",
+      "text": "Running noticed you passed your starting point again. Switch the map to \"Passes\" to see the sections covered several times, and compare your laps below."
+    },
+    "cadenceLow": {
+      "title": "Cadence of {cad} steps/min",
+      "text": "A cadence of 165–180 steps per minute, with shorter steps, often reduces impact on the knees. Raise it 5% at a time."
+    },
+    "cadenceGood": {
+      "title": "Great cadence: {cad} steps/min",
+      "text": "Short, quick steps: the range most runners aim for to limit impact."
+    },
+    "briskWalk": {
+      "title": "Brisk walk: {cad} steps/min",
+      "text": "Above 100 steps per minute, walking becomes moderate-intensity activity, the kind health guidelines recommend (150 minutes a week)."
+    },
+    "hilly": {
+      "title": "Hilly route: {m} m of climbing per km",
+      "text": "Climbing slows your pace, which is normal. Check the elevation chart to see where you lost and regained time."
+    },
+    "gaps": {
+      "title": "Signal interrupted {count} times",
+      "text": "The phone suspended GPS (screen locked or tunnel). The route was joined with a straight line. Keep the screen on (pocket mode) for perfect tracking."
+    }
   },
   "history": {
-    "title": "History", "weeks": "Last 12 weeks", "records": "Personal records",
-    "all": { "one": "{count} activity", "other": "{count} activities" },
+    "title": "History",
+    "weeks": "Last 12 weeks",
+    "records": "Personal records",
+    "all": {
+      "one": "{count} activity",
+      "other": "{count} activities"
+    },
     "empty": "No activities yet. Start your first one, or look at an example summary."
   },
   "demo": {
     "title": "Examples",
     "intro": "Generate a demo activity near you to explore the summary. It doesn't count in your totals or records.",
-    "run": "Run: 4 laps of a park", "walk": "Walk: out and back", "bike": "City ride with red lights",
+    "run": "Run: 4 laps of a park",
+    "walk": "Walk: out and back",
+    "bike": "City ride with red lights",
     "live": "Or simulate a live activity (simulated GPS, sped-up time) to see the tracking screen:",
-    "liveBtn": "Simulate live", "badge": "Demo activity",
-    "text": "Created by Running's simulator. It doesn't count in your totals or records.", "short": "demo"
+    "liveBtn": "Simulate live",
+    "badge": "Demo activity",
+    "text": "Created by Running's simulator. It doesn't count in your totals or records.",
+    "short": "demo"
   },
   "zones": {
-    "z0": "Rest", "z1": "Very light", "z2": "Endurance", "z3": "Tempo", "z4": "Threshold", "z5": "Maximum",
-    "d1": "active recovery", "d2": "aerobic base, you can talk", "d3": "sustained effort", "d4": "hard, short sentences", "d5": "sprint, seconds to minutes"
+    "z0": "Rest",
+    "z1": "Very light",
+    "z2": "Endurance",
+    "z3": "Tempo",
+    "z4": "Threshold",
+    "z5": "Maximum",
+    "d1": "active recovery",
+    "d2": "aerobic base, you can talk",
+    "d3": "sustained effort",
+    "d4": "hard, short sentences",
+    "d5": "sprint, seconds to minutes"
   },
   "learn": {
     "title": "Learn",
     "intro": "Every number in Running has a card: what it measures, how it's computed and how to use it. Tap a number during an activity to open its card.",
-    "what": "What it is", "how": "How Running computes it", "use": "How to use it",
-    "distance": { "title": "Distance", "short": "Why it's accurate (no phantom distance)", "what": "The length of the route covered, measured point by point by the phone's GPS.", "how": "GPS is off by 3 to 30 metres. Running rejects inaccurate points and impossible jumps, smooths the track (Kalman filter) and adds nothing while you're stopped: at a red light the position drifts on its own, but the distance doesn't climb.", "use": "Compare activities over the same distance. To build endurance, don't raise your weekly volume by more than 10%." },
-    "clock": { "title": "Moving time and total time", "short": "Two clocks, two uses", "what": "Total time runs from start to finish, pauses included. Moving time only counts the moments you're making progress.", "how": "Running decides you've stopped when your speed stays below a threshold (1.3 km/h on foot, 3 km/h on a bike) for 3 seconds, and that you're moving again as soon as you clearly exceed it. With auto-pause, the big clock shows moving time.", "use": "Moving time measures your fitness; total time measures your day. Turn auto-pause off in settings for a race clock." },
-    "pace": { "title": "Pace", "short": "Runners' minutes per kilometre", "what": "The time it takes you to cover one kilometre, e.g. 5:30 /km. Lower is faster.", "how": "Pace = 1000 ÷ speed (m/s). Current pace is smoothed over a few seconds; average pace = moving time ÷ distance.<span class=\"formula\">10 km/h → 6:00 /km\n12 km/h → 5:00 /km</span>", "use": "For endurance, run at a pace where you can talk (\"conversation pace\"). For a 50-minute 10 km, aim for 5:00 /km." },
-    "speed": { "title": "Speed", "short": "km/h, for walkers and cyclists", "what": "Distance covered per hour.", "how": "Running uses the Doppler speed measured by the GPS chip when available (more accurate than position), otherwise the distance between two points divided by time, smoothed over 2 seconds.", "use": "A brisk walk is above 5 km/h. In the city, 18–22 km/h moving speed is a good bike average." },
-    "movingAvg": { "title": "Moving average speed", "short": "Your true speed, lights and stops excluded", "what": "The average computed only over the time you're riding or moving.", "how": "Moving speed = distance ÷ moving time. Stops at lights, intersections and pauses are left out.", "use": "This is the one that measures your fitness and compares across activities, whatever the traffic." },
-    "effectiveAvg": { "title": "Effective average speed", "short": "Door to door, stops included", "what": "The average over total time, stops and pauses included.", "how": "Effective speed = distance ÷ total time. Running also shows an \"excluding pauses\" average that keeps lights but removes your manual pauses.", "use": "This tells you how long a trip really takes. The gap to moving speed shows the time lost at stops." },
-    "stops": { "title": "Stops", "short": "Red lights and intersections", "what": "How many times you stopped for at least 4–5 seconds, and their total duration.", "how": "A stop starts when your speed stays under the stop threshold and ends when you move off. Stops before your first movement don't count.", "use": "If stops exceed 15% of the time, try an alternative route: a continuous bike path is often faster than a street with lights." },
-    "energy": { "title": "Energy (kcal)", "short": "A physiology-based estimate", "what": "The calories your body burned during the activity.", "how": "On foot: ACSM (American College of Sports Medicine) equations linking oxygen uptake to speed and grade; 1 litre of oxygen ≈ 5 kcal. On a bike: a physics model (rolling, air, climbing) for power, then 24% muscle efficiency.<span class=\"formula\">Run: VO2 = 0.2·v + 0.9·v·grade + 3.5\nWalk: VO2 = 0.1·v + 1.8·v·grade + 3.5\n(ml/kg/min, v in m/min)</span>", "use": "Enter your weight in settings: the estimate depends on it directly. Keep in mind it's an estimate within about ±15%." },
-    "cadence": { "title": "Steps and cadence", "short": "Running's pedometer", "what": "Your step count, and cadence: steps per minute.", "how": "Running counts each peak of the phone's accelerometer (one step = one impact). If the sensor isn't available, it estimates steps from your stride length (height × 0.415 when walking).", "use": "When running, 165–180 steps/min reduces impact. When walking, over 100 steps/min is moderate effort, good for the heart." },
-    "gain": { "title": "Elevation", "short": "Metres climbed", "what": "The sum of all climbs (gain) and all descents (loss).", "how": "GPS altitude is noisy. During the activity Running smooths it and only counts a climb beyond 4 m. In the summary it corrects it with a terrain model (Open-Meteo, 90 m relief) for a reliable figure.", "use": "Expect roughly 10 seconds per kilometre slower for every 10 m of climbing per kilometre when running." },
-    "hr": { "title": "Heart rate and zones", "short": "With a Bluetooth strap", "what": "Your heartbeats per minute, and the effort zone you're in.", "how": "Running connects to a Bluetooth heart-rate strap (Android and computers). Zones are percentages of your maximum heart rate, estimated as 208 − 0.7 × age if you haven't measured it:", "use": "Do 80% of your training in zone 2 (you can talk) and 20% in zones 4–5: the \"polarised\" model used by endurance athletes." },
-    "power": { "title": "Estimated power (bike)", "short": "Watts without a sensor", "what": "The mechanical energy you produce every second, in watts.", "how": "Running adds three forces: rolling resistance, air resistance (which grows with the cube of speed) and gravity on climbs, using your weight and the bike's.<span class=\"formula\">P = (m·g·v·(Crr + grade) + ½·ρ·CdA·v³) ÷ 0.97</span>", "use": "Wind and position change air resistance a lot: use this to compare your rides with each other, not to the exact watt." },
-    "maxSpeed": { "title": "Max speed", "short": "Your top speed", "what": "The highest speed reached during the activity.", "how": "Running takes the highest smoothed speed, discarding physically impossible values (GPS jumps).", "use": "On descents, it's a reminder to keep a braking margin." },
-    "passes": { "title": "Passes map", "short": "See laps and out-and-backs", "what": "The map coloured by how many times you passed the same spot: blue once, orange twice, red three times, purple four.", "how": "For each point, Running looks for earlier passes within 18 m, as long as they're at least 120 m apart along your route. It also detects laps by spotting returns to the starting point.", "use": "Handy for park loops or the track: see at a glance how many laps you did and compare their times." },
-    "gps": { "title": "GPS accuracy", "short": "Why wait for green", "what": "The uncertainty radius of your position, reported by the phone.", "how": "Green: ±12 m or better. Orange: up to 30 m. Red: beyond that, points aren't used for distance. Signal is better in the open, away from tall buildings.", "use": "Wait a few seconds for green before starting. A web app can't track GPS with the screen locked: keep the screen on and use pocket mode (black screen) to save battery." },
-    "splits": { "title": "Splits", "short": "Kilometre by kilometre", "what": "The time for each kilometre (or each 5 km on a bike).", "how": "Running finds the exact moment you cross each kilometre (interpolating between two points) and only counts moving time. The fastest is green, the slowest orange.", "use": "A \"negative split\" (faster second half) is the sign of a well-paced effort." }
+    "what": "What it is",
+    "how": "How Running computes it",
+    "use": "How to use it",
+    "distance": {
+      "title": "Distance",
+      "short": "Why it's accurate (no phantom distance)",
+      "what": "The length of the route covered, measured point by point by the phone's GPS.",
+      "how": "GPS is off by 3 to 30 metres. Running rejects inaccurate points and impossible jumps, smooths the track (Kalman filter) and adds nothing while you're stopped: at a red light the position drifts on its own, but the distance doesn't climb.",
+      "use": "Compare activities over the same distance. To build endurance, don't raise your weekly volume by more than 10%."
+    },
+    "clock": {
+      "title": "Moving time and total time",
+      "short": "Two clocks, two uses",
+      "what": "Total time runs from start to finish, pauses included. Moving time only counts the moments you're making progress.",
+      "how": "Running decides you've stopped when your speed stays below a threshold (1.3 km/h on foot, 3 km/h on a bike) for 3 seconds, and that you're moving again as soon as you clearly exceed it. With auto-pause, the big clock shows moving time.",
+      "use": "Moving time measures your fitness; total time measures your day. Turn auto-pause off in settings for a race clock."
+    },
+    "pace": {
+      "title": "Pace",
+      "short": "Runners' minutes per kilometre",
+      "what": "The time it takes you to cover one kilometre, e.g. 5:30 /km. Lower is faster.",
+      "how": "Pace = 1000 ÷ speed (m/s). Current pace is smoothed over a few seconds; average pace = moving time ÷ distance.<span class=\"formula\">10 km/h → 6:00 /km\n12 km/h → 5:00 /km</span>",
+      "use": "For endurance, run at a pace where you can talk (\"conversation pace\"). For a 50-minute 10 km, aim for 5:00 /km."
+    },
+    "speed": {
+      "title": "Speed",
+      "short": "km/h, for walkers and cyclists",
+      "what": "Distance covered per hour.",
+      "how": "Running uses the Doppler speed measured by the GPS chip when available (more accurate than position), otherwise the distance between two points divided by time, smoothed over 2 seconds.",
+      "use": "A brisk walk is above 5 km/h. In the city, 18–22 km/h moving speed is a good bike average."
+    },
+    "movingAvg": {
+      "title": "Moving average speed",
+      "short": "Your true speed, lights and stops excluded",
+      "what": "The average computed only over the time you're riding or moving.",
+      "how": "Moving speed = distance ÷ moving time. Stops at lights, intersections and pauses are left out.",
+      "use": "This is the one that measures your fitness and compares across activities, whatever the traffic."
+    },
+    "effectiveAvg": {
+      "title": "Effective average speed",
+      "short": "Door to door, stops included",
+      "what": "The average over total time, stops and pauses included.",
+      "how": "Effective speed = distance ÷ total time. Running also shows an \"excluding pauses\" average that keeps lights but removes your manual pauses.",
+      "use": "This tells you how long a trip really takes. The gap to moving speed shows the time lost at stops."
+    },
+    "stops": {
+      "title": "Stops",
+      "short": "Red lights and intersections",
+      "what": "How many times you stopped for at least 4–5 seconds, and their total duration.",
+      "how": "A stop starts when your speed stays under the stop threshold and ends when you move off. Stops before your first movement don't count.",
+      "use": "If stops exceed 15% of the time, try an alternative route: a continuous bike path is often faster than a street with lights."
+    },
+    "energy": {
+      "title": "Energy (kcal)",
+      "short": "A physiology-based estimate",
+      "what": "The calories your body burned during the activity.",
+      "how": "On foot: ACSM (American College of Sports Medicine) equations linking oxygen uptake to speed and grade; 1 litre of oxygen ≈ 5 kcal. On a bike: a physics model (rolling, air, climbing) for power, then 24% muscle efficiency.<span class=\"formula\">Run: VO2 = 0.2·v + 0.9·v·grade + 3.5\nWalk: VO2 = 0.1·v + 1.8·v·grade + 3.5\n(ml/kg/min, v in m/min)</span>",
+      "use": "Enter your weight in settings: the estimate depends on it directly. Keep in mind it's an estimate within about ±15%."
+    },
+    "cadence": {
+      "title": "Steps and cadence",
+      "short": "Running's pedometer",
+      "what": "Your step count, and cadence: steps per minute.",
+      "how": "Running counts each peak of the phone's accelerometer (one step = one impact). If the sensor isn't available, it estimates steps from your stride length (height × 0.415 when walking).",
+      "use": "When running, 165–180 steps/min reduces impact. When walking, over 100 steps/min is moderate effort, good for the heart."
+    },
+    "gain": {
+      "title": "Elevation",
+      "short": "Metres climbed",
+      "what": "The sum of all climbs (gain) and all descents (loss).",
+      "how": "GPS altitude is noisy. During the activity Running smooths it and only counts a climb beyond 4 m. In the summary it corrects it with a terrain model (Open-Meteo, 90 m relief) for a reliable figure.",
+      "use": "Expect roughly 10 seconds per kilometre slower for every 10 m of climbing per kilometre when running."
+    },
+    "hr": {
+      "title": "Heart rate and zones",
+      "short": "With a Bluetooth strap",
+      "what": "Your heartbeats per minute, and the effort zone you're in.",
+      "how": "Running connects to a Bluetooth heart-rate strap (Android and computers). Zones are percentages of your maximum heart rate, estimated as 208 − 0.7 × age if you haven't measured it:",
+      "use": "Do 80% of your training in zone 2 (you can talk) and 20% in zones 4–5: the \"polarised\" model used by endurance athletes."
+    },
+    "power": {
+      "title": "Estimated power (bike)",
+      "short": "Watts without a sensor",
+      "what": "The mechanical energy you produce every second, in watts.",
+      "how": "Running adds three forces: rolling resistance, air resistance (which grows with the cube of speed) and gravity on climbs, using your weight and the bike's.<span class=\"formula\">P = (m·g·v·(Crr + grade) + ½·ρ·CdA·v³) ÷ 0.97</span>",
+      "use": "Wind and position change air resistance a lot: use this to compare your rides with each other, not to the exact watt."
+    },
+    "maxSpeed": {
+      "title": "Max speed",
+      "short": "Your top speed",
+      "what": "The highest speed reached during the activity.",
+      "how": "Running takes the highest smoothed speed, discarding physically impossible values (GPS jumps).",
+      "use": "On descents, it's a reminder to keep a braking margin."
+    },
+    "passes": {
+      "title": "Passes map",
+      "short": "See laps and out-and-backs",
+      "what": "The map coloured by how many times you passed the same spot: blue once, orange twice, red three times, purple four.",
+      "how": "For each point, Running looks for earlier passes within 18 m, as long as they're at least 120 m apart along your route. It also detects laps by spotting returns to the starting point.",
+      "use": "Handy for park loops or the track: see at a glance how many laps you did and compare their times."
+    },
+    "gps": {
+      "title": "GPS accuracy",
+      "short": "Why wait for green",
+      "what": "The uncertainty radius of your position, reported by the phone.",
+      "how": "Green: ±12 m or better. Orange: up to 30 m. Red: beyond that, points aren't used for distance. Signal is better in the open, away from tall buildings.",
+      "use": "Wait a few seconds for green before starting. A web app can't track GPS with the screen locked: keep the screen on and use pocket mode (black screen) to save battery."
+    },
+    "splits": {
+      "title": "Splits",
+      "short": "Kilometre by kilometre",
+      "what": "The time for each kilometre (or each 5 km on a bike).",
+      "how": "Running finds the exact moment you cross each kilometre (interpolating between two points) and only counts moving time. The fastest is green, the slowest orange.",
+      "use": "A \"negative split\" (faster second half) is the sign of a well-paced effort."
+    }
   },
   "settings": {
-    "title": "Settings", "language": "Language", "theme": "Theme",
-    "themes": { "auto": "Auto", "light": "Light", "dark": "Dark", "contrast": "Contrast" },
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "auto": "Auto",
+      "light": "Light",
+      "dark": "Dark",
+      "contrast": "Contrast"
+    },
     "profile": "Profile (for energy and zones)",
-    "weight": "Weight", "weightHelp": "Used for calories and power", "height": "Height", "heightHelp": "Used to estimate stride",
-    "age": "Age", "years": "yrs", "hrMax": "Max heart rate", "hrMaxHelp": "Empty = estimated from age", "bikeWeight": "Bike weight",
+    "weight": "Weight",
+    "weightHelp": "Used for calories and power",
+    "height": "Height",
+    "heightHelp": "Used to estimate stride",
+    "age": "Age",
+    "years": "yrs",
+    "hrMax": "Max heart rate",
+    "hrMaxHelp": "Empty = estimated from age",
+    "bikeWeight": "Bike weight",
     "recording": "Recording",
-    "autoPauseRun": "Auto-pause when running", "autoPauseHelp": "The main clock stops at lights and restarts by itself",
-    "autoPauseWalk": "Auto-pause when walking", "autoPauseBike": "Auto-pause when riding",
-    "keepAwake": "Keep the screen on", "keepAwakeHelp": "Essential: a web app's GPS stops when the screen locks",
+    "autoPauseRun": "Auto-pause when running",
+    "autoPauseHelp": "The main clock stops at lights and restarts by itself",
+    "autoPauseWalk": "Auto-pause when walking",
+    "autoPauseBike": "Auto-pause when riding",
+    "keepAwake": "Keep the screen on",
+    "keepAwakeHelp": "Essential: a web app's GPS stops when the screen locks",
     "countdown": "3-second countdown at start",
-    "feedback": "Announcements", "voice": "Voice announcements", "voiceHelp": "Every kilometre (5 km on a bike): time and pace",
-    "voiceTest": "Voice announcements are on.", "navVoice": "Voice guidance on the bike", "haptics": "Vibration", "navPitch": "Tilted map when navigating (3D)",
-    "sensors": "Sensors", "hrConnect": "Connect a Bluetooth heart-rate strap", "hrConnected": "Heart rate connected: {name}",
+    "feedback": "Announcements",
+    "voice": "Voice announcements",
+    "voiceHelp": "Every kilometre (5 km on a bike): time and pace",
+    "voiceTest": "Voice announcements are on.",
+    "navVoice": "Voice guidance on the bike",
+    "haptics": "Vibration",
+    "navPitch": "Tilted map when navigating (3D)",
+    "sensors": "Sensors",
+    "hrConnect": "Connect a Bluetooth heart-rate strap",
+    "hrConnected": "Heart rate connected: {name}",
     "hrUnsupported": "Bluetooth heart-rate straps aren't available in this browser (iPhone). They work with Chrome on Android and on computers.",
-    "hrLost": "Heart-rate strap disconnected", "hrFailed": "Couldn't connect to the strap",
-    "data": "Data", "export": "Back up all my activities (file)", "import": "Restore a backup",
-    "imported": { "one": "{count} activity restored", "other": "{count} activities restored" },
-    "importFailed": "Unreadable backup file", "wipe": "Erase all activities", "wipeSure": "Tap again to erase everything", "wiped": "All activities erased",
+    "hrLost": "Heart-rate strap disconnected",
+    "hrFailed": "Couldn't connect to the strap",
+    "data": "Data",
+    "export": "Back up all my activities (file)",
+    "import": "Restore a backup",
+    "imported": {
+      "one": "{count} activity restored",
+      "other": "{count} activities restored"
+    },
+    "importFailed": "Unreadable backup file",
+    "wipe": "Erase all activities",
+    "wipeSure": "Tap again to erase everything",
+    "wiped": "All activities erased",
     "about": "Running · free, no account, no ads. Your activities never leave this phone. Maps OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. Routing: OSRM (FOSSGIS). Terrain and weather: Open-Meteo."
   }
 }

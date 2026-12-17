@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="stylesheet" href="src/styles.css?v=6">
+  <link rel="stylesheet" href="src/styles.css?v=7">
 </head>
 <body>
   <div id="app" class="app" data-screen="home" data-sport="run">
@@ -131,7 +131,7 @@
       <div class="ride-panel" id="ride-panel">
         <div class="ride-eta" id="ride-eta" hidden></div>
         <div class="ride-main">
-          <div class="ride-speed" data-help="speed"><b id="ride-speed">0</b><small>km/h</small></div>
+          <div class="ride-speed" data-help="speed"><b id="ride-speed">0</b><small id="ride-speed-unit">km/h</small></div>
           <div class="ride-avgs">
             <div class="ride-avg" data-help="movingAvg"><span data-i18n="ride.movingAvg"></span><b id="ride-avg-moving">0</b></div>
             <div class="ride-avg" data-help="effectiveAvg"><span data-i18n="ride.effectiveAvg"></span><b id="ride-avg-eff">0</b></div>
@@ -197,6 +197,6 @@
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden><div class="sheet-grip"></div><div id="sheet-body"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="src/main.js?v=6"></script>
+  <script type="module" src="src/main.js?v=7"></script>
 </body>
 </html>

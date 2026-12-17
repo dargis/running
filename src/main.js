@@ -168,7 +168,7 @@ function setSport(sport, save = true) {
   S.sport = sport;
   app.dataset.sport = sport;
   for (const b of $$('.sport')) b.setAttribute('aria-checked', String(b.dataset.sport === sport));
-  $('#plan-btn').hidden = sport !== 'bike';
+  $('#plan-btn').hidden = sport === 'run';
   $('#start-label').textContent = sport === 'bike' ? t('home.freeRide') : t('home.start');
   $('#start-hint').textContent = t(`home.hint.${sport}`);
   if (save) { S.settings.sport = sport; store.saveSettings(S.settings); vibrate(8); }
@@ -334,8 +334,12 @@ function beginRecording({ sport, route = null, dest = null, restore = null }) {
   if (S.settings.keepAwake) sensors.keepAwake(true);
   S.rec.timer = setInterval(onTick, 1000);
   buildRecordUI();
-  show(sport === 'bike' ? 'ride' : 'record');
-  if (sport === 'bike') setupRideMap();
+  // vélo, ou marche/course avec destination : écran carte avec guidage
+  const onMap = sport === 'bike' || !!route;
+  S.rec.onMap = onMap;
+  app.dataset.onmap = String(onMap);
+  show(onMap ? 'ride' : 'record');
+  if (onMap) setupRideMap();
   if (!restore) say(t(`voice.start.${sport}`), { urgent: true });
   updateLive();
   saveLiveNow();
@@ -349,7 +353,7 @@ function startSimFeed(sport, route) {
     const total = cum[cum.length - 1];
     const stops = [];
     for (let at = 700; at < total - 300; at += 900 + (at % 700)) stops.push({ at, duration: 25 });
-    fixes = simulate(route.coords, { speed: 6.5, stops, seed: 3 });
+    fixes = simulate(route.coords, { speed: sport === 'bike' ? 6.5 : sport === 'run' ? 3 : 1.4, stops, seed: 3 });
   } else if (sport === 'bike') fixes = simulate(gridPath(c[0], c[1], 40, 220, 9), { speed: 7, stops: [{ at: 900, duration: 30 }, { at: 2400, duration: 45 }, { at: 4100, duration: 20 }], seed: 5 });
   else fixes = simulate(repeatPath(loopPath(c[0], c[1], 1400), 3), { speed: sport === 'run' ? 3.1 : 1.45, seed: 2 });
   S.rec.stopGps = sensors.watchSimulated(fixes, onFix, { rate: SIM_RATE });
@@ -471,7 +475,7 @@ function updateLive() {
   else { st.textContent = ''; st.classList.remove('stopped'); }
   const set = (id, v, unit) => { const el = $(`#mv-${id}`); if (el) el.innerHTML = `${v}<small>${unit}</small>`; };
   const sub = (id, v) => { const el = $(`#ms-${id}`); if (el) el.textContent = v; };
-  if (sport !== 'bike') {
+  if (!rec.onMap) {
     $('#rec-clock').textContent = fmtDuration(tr.clock);
     $('#rec-clock-sub').textContent = tr.autoPause ? t('rec.clockMoving', { total: fmtDuration(tr.elapsed) }) : t('rec.clockActive', { moving: fmtDuration(tr.movingTime) });
     set('dist', fmtKm(tr.distance), 'km');
@@ -495,9 +499,13 @@ function updateLive() {
     $('#pocket-clock').textContent = fmtDuration(tr.clock);
     $('#pocket-dist').textContent = `${fmtKm(tr.distance)} km`;
   } else {
-    $('#ride-speed').textContent = fmtSpeed(tr.speed, 0);
-    $('#ride-avg-moving').textContent = fmtSpeed(tr.avgMovingSpeed);
-    $('#ride-avg-eff').textContent = fmtSpeed(tr.avgEffectiveSpeed);
+    // course avec destination : allure (min/km) ; marche et vélo : km/h
+    const pace = sport === 'run';
+    const v = (x, d) => (pace ? fmtPace(x) : fmtSpeed(x, d));
+    $('#ride-speed').textContent = v(tr.speed, 0);
+    $('#ride-speed-unit').textContent = pace ? '/km' : 'km/h';
+    $('#ride-avg-moving').textContent = v(tr.avgMovingSpeed);
+    $('#ride-avg-eff').textContent = v(tr.avgEffectiveSpeed);
     $('#ride-dist').textContent = fmtKm(tr.distance, 1);
     $('#ride-time').textContent = fmtDuration(tr.clock);
     $('#ride-stops').textContent = `${tr.stopCount}${tr.stoppedTime >= 30 && tr.distance > 0 ? ` · ${fmtDuration(tr.stoppedTime)}` : ''}`;
@@ -721,7 +729,7 @@ async function setDest(d) {
   }
   renderPlanSheet(null, true);
   try {
-    const routes = await net.bikeRoutes([S.pos.lat, S.pos.lon], [d.lat, d.lon]);
+    const routes = await net.routesFor(S.sport, [S.pos.lat, S.pos.lon], [d.lat, d.lon]);
     S.routes = routes;
     M.drawRoutes(S.planMap, routes, 0);
     M.fitTo(S.planMap, routes.flatMap((r) => r.coords), { top: 80, bottom: Math.round(innerHeight * 0.45), left: 30, right: 30 }, true);
@@ -730,7 +738,7 @@ async function setDest(d) {
     routes.forEach((r, i) => net.routeProfile(r.coords, 80).then((p) => { S.profiles[i] = p; renderPlanSheet(); }).catch(() => {}));
     if (S.weather == null) loadWeather().then(() => renderPlanSheet());
   } catch (e) {
-    renderPlanSheet(t(e.message === 'no-route' ? 'plan.noRoute' : 'plan.offline'));
+    renderPlanSheet(t(e.message === 'no-route' ? (S.sport === 'bike' ? 'plan.noRoute' : 'plan.noRouteFoot') : 'plan.offline'));
   }
 }
 
@@ -745,8 +753,9 @@ function renderPlanSheet(error = null, loading = false) {
   const body = $('#plan-body');
   if (error) { body.innerHTML = `<p class="plan-hint">${error}</p>`; return; }
   if (!S.dest) {
-    body.innerHTML = `<p class="plan-hint">${t('plan.hint')}</p>
-      <button class="btn btn-ghost btn-wide" data-action="start">${icon('play')}${t('home.freeRide')}</button>`;
+    const bike = S.sport === 'bike';
+    body.innerHTML = `<p class="plan-hint">${t(bike ? 'plan.hint' : 'plan.hintFoot')}</p>
+      <button class="btn btn-ghost btn-wide" data-action="start">${icon('play')}${t(bike ? 'home.freeRide' : 'plan.freeFoot')}</button>`;
     hydrateIcons(body);
     return;
   }
@@ -755,10 +764,11 @@ function renderPlanSheet(error = null, loading = false) {
   const cards = S.routes.map((r, i) => {
     const p = S.profiles[i];
     const head = w && w.wind >= 8 ? net.headwindShare(r.coords, w.windDir) : null;
-    const tag = i === 0 ? t('plan.fastest') : p && S.routes.every((_, k) => !S.profiles[k] || S.profiles[k].gain >= p.gain) ? t('plan.flattest') : t('plan.alt', { n: i });
+    const tag = i === 0 ? t(r.source === 'brouter' ? 'plan.recommended' : 'plan.fastest') : p && S.routes.every((_, k) => !S.profiles[k] || S.profiles[k].gain >= p.gain) ? t('plan.flattest') : t('plan.alt', { n: i });
     return `<button class="route-card" role="radio" aria-checked="${i === S.routeSel}" data-i="${i}">
       <b>${fmtDuration(r.duration, { long: true })}</b>
       <span class="rc-sub"><span>${fmtDist(r.distance)}</span>${p ? `<span>↗ ${fmtInt(p.gain)} m</span>` : ''}${head != null ? `<span>${icon('wind')} ${Math.round(head * 100)} %</span>` : ''}${r.pushing > 50 ? `<span>${icon('walk')} ${fmtDist(r.pushing)}</span>` : ''}</span>
+      ${r.source === 'brouter' ? `<span class="rc-share">${S.sport === 'bike' ? t('plan.bikeShare', { v: Math.round(r.bikeShare * 100) }) : t('plan.footShare', { v: Math.round(r.footShare * 100) })}</span>` : ''}
       <span class="rc-tag">${tag}</span></button>`;
   }).join('');
   const p = S.profiles[S.routeSel];
@@ -779,7 +789,7 @@ async function startNavigation() {
   if (!route) return;
   unlockAudio();
   await countdown();
-  beginRecording({ sport: 'bike', route, dest: S.dest });
+  beginRecording({ sport: S.sport, route, dest: S.dest });
 }
 
 // ====================================================================== vélo : carte en route
@@ -871,7 +881,7 @@ function onNavFix(f) {
     toast(t('nav.rerouting'));
     say(t('nav.rerouting'));
     const dest = rec.dest ? [rec.dest.lat, rec.dest.lon] : rec.route.coords.at(-1);
-    net.reroute([f.lat, f.lon], dest, { heading: tr.heading }).then((r) => {
+    net.reroute([f.lat, f.lon], dest, { heading: tr.heading, sport: rec.sport }).then((r) => {
       if (!S.rec) return;
       rec.route = r;
       rec.nav.setRoute(r);

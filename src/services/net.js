@@ -1,5 +1,6 @@
 // Services en ligne gratuits et sans clé :
-//  - itinéraires vélo : OSRM (profil vélo) de FOSSGIS, basé sur OpenStreetMap ;
+//  - itinéraires : BRouter (brouter.de), qui privilégie pistes cyclables et sentiers ;
+//    repli OSRM (FOSSGIS) si BRouter ne répond pas ;
 //  - recherche d'adresses : Photon (Komoot), repli Nominatim ;
 //  - altitude : modèle de terrain Open-Meteo (Copernicus 90 m) ;
 //  - météo : Open-Meteo.
@@ -9,6 +10,12 @@ import { destination, haversine, bearing, cumulative, resample } from '../core/g
 
 const OSRM = 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/';
 const OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
+const BROUTER = 'https://brouter.de/brouter';
+// Profils BRouter : « safety » évite la circulation et préfère les pistes cyclables ;
+// « hiking-mountain » préfère sentiers, parcs et rues piétonnes.
+const BR_PROFILE = { bike: 'safety', walk: 'hiking-mountain', run: 'hiking-mountain' };
+// Vitesse de référence pour estimer la durée à pied (m/s).
+const FOOT_SPEED = { walk: 1.35, run: 2.8 };
 const PHOTON = 'https://photon.komoot.io/api/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const ELEV = 'https://api.open-meteo.com/v1/elevation';
@@ -53,6 +60,78 @@ export function parseOsrm(json) {
   });
 }
 
+// Consignes BRouter (voicehints) : [indexPoint, commande, sortie, distanceSuivante, angle].
+const BR_CMD = {
+  2: ['turn', 'left'], 3: ['turn', 'slight left'], 4: ['turn', 'sharp left'],
+  5: ['turn', 'right'], 6: ['turn', 'slight right'], 7: ['turn', 'sharp right'],
+  8: ['fork', 'slight left'], 9: ['fork', 'slight right'],
+  10: ['turn', 'uturn'], 11: ['turn', 'uturn'], 12: ['turn', 'uturn'],
+  14: ['roundabout', 'right'], 15: ['roundabout', 'left'],
+  17: ['turn', 'slight left'], 18: ['turn', 'slight right'],
+};
+const isBikeWay = (tags) => /highway=cycleway|cycleway(:\w+)?=(track|lane|opposite_lane|opposite_track|shared_busway)|bicycle=designated|highway=path[^]*bicycle=(yes|designated)/.test(tags);
+const isFootWay = (tags) => /highway=(footway|path|pedestrian|track|steps|living_street|bridleway)/.test(tags);
+
+/** Itinéraire BRouter (GeoJSON) → même forme que parseOsrm. */
+export function parseBrouter(json, sport = 'bike') {
+  const f = json?.features?.[0];
+  if (!f) return null;
+  const pr = f.properties || {};
+  const coords = f.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+  const cum = cumulative(coords);
+  const distance = +pr['track-length'] || cum.at(-1);
+  // part de l'itinéraire sur pistes cyclables / sentiers, et à pousser le vélo
+  let bikeWays = 0, footWays = 0, pushing = 0;
+  const msgs = pr.messages || [];
+  const di = msgs[0]?.indexOf('Distance') ?? 3, ti = msgs[0]?.indexOf('WayTags') ?? 9;
+  for (const row of msgs.slice(1)) {
+    const d = +row[di] || 0, tags = String(row[ti] || '');
+    if (isBikeWay(tags)) bikeWays += d;
+    if (isFootWay(tags)) footWays += d;
+    if (/highway=(footway|pedestrian|steps)/.test(tags) && !/bicycle=(yes|designated)/.test(tags)) pushing += d;
+  }
+  const steps = [];
+  for (const h of pr.voicehints || []) {
+    const c = BR_CMD[h[1]];
+    if (!c || !coords[h[0]]) continue;
+    steps.push({ type: c[0], modifier: c[1], name: '', exit: h[2] || undefined, location: coords[h[0]], distance: h[3], duration: 0 });
+  }
+  const firstIdx = (pr.voicehints || []).find((h) => BR_CMD[h[1]])?.[0] ?? coords.length - 1;
+  steps.unshift({ type: 'depart', modifier: '', name: '', location: coords[0], distance: cum[firstIdx] || 0, duration: 0 });
+  steps.push({ type: 'arrive', modifier: '', name: '', location: coords.at(-1), distance: 0, duration: 0 });
+  const duration = sport === 'bike' ? (+pr['total-time'] || distance / 4.5) : distance / FOOT_SPEED[sport];
+  return {
+    coords, distance, duration, steps, source: 'brouter',
+    pushing: sport === 'bike' ? pushing : 0,
+    bikeShare: distance ? bikeWays / distance : 0,
+    footShare: distance ? footWays / distance : 0,
+  };
+}
+
+async function brouter(from, to, sport, alt, { signal } = {}) {
+  const q = `${from[1].toFixed(6)},${from[0].toFixed(6)}|${to[1].toFixed(6)},${to[0].toFixed(6)}`;
+  const url = `${BROUTER}?lonlats=${q}&profile=${BR_PROFILE[sport]}&alternativeidx=${alt}&format=geojson&timode=3`;
+  return parseBrouter(await getJSON(url, { signal, timeout: 15000 }), sport);
+}
+
+/**
+ * Jusqu'à 3 itinéraires (vélo : pistes cyclables d'abord ; à pied : sentiers et parcs d'abord).
+ * BRouter en priorité ; si le service ne répond pas, repli sur OSRM.
+ */
+export async function routesFor(sport, from, to, { signal } = {}) {
+  const res = await Promise.allSettled([0, 1, 2].map((i) => brouter(from, to, sport, i, { signal })));
+  const ok = res.map((r) => (r.status === 'fulfilled' ? r.value : null));
+  if (ok[0]) {
+    const routes = [{ ...ok[0], kind: 'best' }];
+    for (const r of ok.slice(1)) if (r && r.distance < ok[0].distance * 1.5 && routes.every((x) => overlap(x, r) < 0.85)) routes.push({ ...r, kind: 'alt' });
+    return routes;
+  }
+  if (sport === 'bike') return bikeRoutes(from, to, { signal });
+  const r = await footRoute([from, to], { signal });
+  if (!r) throw new Error('no-route');
+  return [{ ...r, duration: r.distance / FOOT_SPEED[sport], kind: 'best' }];
+}
+
 /** Recouvrement (0..1) de deux itinéraires : part des points de b à moins de 25 m de a. */
 export function overlap(a, b) {
   const sa = resample(a.coords, 80), sb = resample(b.coords, 80);
@@ -88,7 +167,16 @@ export async function bikeRoutes(from, to, { signal } = {}) {
 }
 
 /** Itinéraire unique (recalcul en route). */
-export async function reroute(from, to, { signal, heading } = {}) {
+export async function reroute(from, to, { signal, heading, sport = 'bike' } = {}) {
+  try {
+    const r = await brouter(from, to, sport, 0, { signal });
+    if (r) return { ...r, kind: 'best' };
+  } catch (e) { if (e.name === 'AbortError') throw e; }
+  if (sport !== 'bike') {
+    const r = await footRoute([from, to], { signal });
+    if (!r) throw new Error('no-route');
+    return { ...r, duration: r.distance / FOOT_SPEED[sport], kind: 'best' };
+  }
   const q = `${from[1].toFixed(6)},${from[0].toFixed(6)};${to[1].toFixed(6)},${to[0].toFixed(6)}`;
   const bearings = heading != null ? `&bearings=${Math.round(heading)},60;` : '';
   const [r] = parseOsrm(await getJSON(OSRM + q + '?steps=true&geometries=geojson&overview=full' + bearings, { signal }));
