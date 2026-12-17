@@ -1,5 +1,5 @@
 // Service worker : l'application fonctionne hors ligne ; les tuiles de carte déjà vues restent disponibles.
-const VERSION = 'running-v1.0.4';
+const VERSION = 'running-v1.0.5';
 const TILES = 'running-tiles-v1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'manifest.fr.webmanifest', 'src/styles.css', 'src/main.js', 'src/i18n.js',
@@ -38,8 +38,9 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== location.origin) return;
   // Application : réseau d'abord (mises à jour immédiates), cache en secours (hors ligne).
+  // cache: 'no-cache' : toujours revalider auprès du serveur (évite une vieille version gardée par le navigateur).
   e.respondWith(
-    fetch(e.request).then((res) => {
+    fetch(e.request, { cache: 'no-cache' }).then((res) => {
       const copy = res.clone();
       caches.open(VERSION).then((c) => c.put(e.request, copy));
       return res;
