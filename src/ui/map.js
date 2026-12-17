@@ -67,7 +67,8 @@ export function toGrey(str, kind) {
   else if (kind === 'water') { l = 0.2; sat = Math.max(sat, 0.25); h = 205; }
   else if (kind === 'road') l = 0.15 + (1 - l) * 0.6;
   else l = Math.min(0.5, 0.32 + (1 - l) * 0.6);
-  return hsl([h, kind === 'area' ? Math.min(sat * 0.5, 0.22) : Math.min(sat, 0.35), Math.max(0, Math.min(1, l)), a]);
+  if (kind === 'area') { h = 220; sat = 0.08; }
+  return hsl([h, Math.min(sat, 0.35), Math.max(0, Math.min(1, l)), a]);
 }
 function mapColors(v, kind) {
   if (typeof v === 'string') return toGrey(v, kind);
